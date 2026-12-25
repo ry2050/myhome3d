@@ -2,7 +2,7 @@
 
 - 用繁體中文溝通和寫提交訊息，類型用 `feat:`、`fix:`、`docs:`、`chore:`、`merge:`；`release:` 只由 `release.mjs` 產生。有對應待辦時寫上編號，例如 `fix: 修正存檔 v1.1.2 #3 (b26122601)`。
 - 分支和版本規則與 GBee 相同。在 `develop` 開發，`main` 只放正式版。正式版要急修時在 `main` 修，步驟見下方〈急修〉。
-- 每次提交前執行 `node scripts/bump.mjs`，純文件也算。提交訊息第一行結尾加上 `(b<build>)`。
+- 每次提交前執行 `node scripts/bump.mjs`，純文件也算。它會改 `BUILD` 和 `app/index.html` 左上角的標示，兩個檔案一起提交；不要手動改標示。提交訊息第一行結尾加上 `(b<build>)`。
 - 版本號只有使用者明確要求才改。使用者說「準備 v1.1.2」時執行 `scripts/prepare.mjs`。平常修改不動已上架的 demo。
 - 「進版」和「發布」是兩件事。說「進版」只執行 `scripts/release.mjs`，只動本機，做完請使用者看過 `dist/site/demo/`。使用者明確說「發布」才執行 `scripts/publish.mjs`，這一步會公開；還沒進版就先進版，給使用者確認後再發布。
 - 使用者要求時才 push。已發布的 tag 不重打、不移動。

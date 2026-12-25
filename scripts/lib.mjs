@@ -11,14 +11,18 @@ export const git = (...a) => run('git', a);
 export const fail = (m) => { console.error('停止：' + m); process.exit(1); };
 export const isVersion = (v) => /^\d+\.\d+\.\d+$/.test(v || '');
 export const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
-// 版本號的正本是 plugin.json；網頁左上角的版號由 prepare.mjs 一起寫入
+// 版本號的正本是 plugin.json，build 的正本是 BUILD；網頁左上角的「v1.1.1 (b26122501)」由 prepare.mjs 和 bump.mjs 一起寫入
+export const PAGE = `${SKILL}/app/index.html`;
+const LABEL = /<small>v([\d.]+) \(b(\d{8})\)<\/small>/, page = (root) => readFileSync(join(root, PAGE), 'utf8');
 export const readVersion = (root = ROOT) => JSON.parse(readFileSync(join(root, 'plugin/.claude-plugin/plugin.json'), 'utf8')).version;
-export const pageVersion = (root = ROOT) => readFileSync(join(root, SKILL, 'app/index.html'), 'utf8').match(/<small>v([\d.]+)<\/small>/)?.[1];
+export const pageVersion = (root = ROOT) => page(root).match(LABEL)?.[1];
+export const pageBuild = (root = ROOT) => page(root).match(LABEL)?.[2];
+export const writeLabel = (v, b) => { const s = page(ROOT); if (!LABEL.test(s)) fail('index.html 找不到左上角的版本標示'); writeFileSync(join(ROOT, PAGE), s.replace(LABEL, `<small>v${v} (b${b})</small>`)); };
 export const notes = (v, root = ROOT) => readFileSync(join(root, 'CHANGELOG.md'), 'utf8').split(/^## /m).find((s) => s.startsWith(v + ' ') || s.startsWith(v + '\n'))?.split('\n').slice(1).join('\n').trim();
 
 // build：台北日期 YYMMDD 加當天流水號 NN，從所有分支最大的值往下編
 export const readBuild = (root = ROOT) => readFileSync(join(root, 'BUILD'), 'utf8').trim();
-export const writeBuild = (b) => writeFileSync(join(ROOT, 'BUILD'), b + '\n');
+export const writeBuild = (b) => { writeLabel(readVersion(), b); writeFileSync(join(ROOT, 'BUILD'), b + '\n'); };
 export const nextBuild = () => {
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: '2-digit', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/\D/g, '');
   const refs = git('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes').split('\n').filter(Boolean);

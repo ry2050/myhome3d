@@ -3,10 +3,11 @@
 //   dist/site/            網站檔案，發布時整包放到 myopen/new-home-3d/
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, SKILL, fail, pageVersion, readBuild, readVersion, run, show } from './lib.mjs';
+import { ROOT, SKILL, fail, pageBuild, pageVersion, readBuild, readVersion, run, show } from './lib.mjs';
 
 const v = readVersion(), b = readBuild(), dist = join(ROOT, 'dist'), site = join(dist, 'site'), demo = join(site, 'demo');
 if (pageVersion() !== v) fail(`plugin.json 是 ${v}，網頁左上角是 ${pageVersion()}，兩者要一致`);
+if (pageBuild() !== b) fail(`BUILD 是 ${b}，網頁左上角是 ${pageBuild()}，請執行 node scripts/bump.mjs`);
 show('node', [`${SKILL}/check.mjs`]);
 
 const lic = (d) => readFileSync(join(ROOT, d, 'LICENSE'), 'utf8');
@@ -36,7 +37,7 @@ const edit = (f, ...rules) => {
   writeFileSync(join(demo, f), s);
 };
 const q = `?v${v}_b${b}`; // 網站讓瀏覽器快取 4 小時，網址帶版號才能馬上看到新版
-edit('index.html', [/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\//, './vendor/'], [`<small>v${v}<`, `<small title="build ${b}">v${v}<`], ['"studio.css"', `"studio.css${q}"`], ['"app.js"', `"app.js${q}"`]);
+edit('index.html', [/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\//, './vendor/'], ['"studio.css"', `"studio.css${q}"`], ['"app.js"', `"app.js${q}"`]);
 edit('app.js', [/'home3d-' \+ k/g, "'home3d-demo-v1-' + k"], [/from '(\.\/(?:plan|catalog|furniture)\.js)'/g, `from '$1${q}'`]);
 edit('furniture.js', [/from '(\.\/catalog\.js)'/, `from '$1${q}'`]);
 edit('plan.js', [/from '(\.\/scenes\/[\w.-]+\.js)'/, `from '$1${q}'`]);

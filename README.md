@@ -26,7 +26,7 @@ dist/                        打包結果，不進 git
 需要 Node.js 18 以上，沒有其他相依套件。
 
 ```
-python3 -m http.server                          # 開 http://localhost:8000/plugin/skills/new-home-3d/app/
+node scripts/serve.mjs                          # 開 http://localhost:8000/，不快取，重新整理就是最新的
 node plugin/skills/new-home-3d/check.mjs        # 檢查格局
 node scripts/build.mjs                          # 產生 dist/
 ```
@@ -35,7 +35,7 @@ node scripts/build.mjs                          # 產生 dist/
 
 - `develop`：日常開發。推送後不影響網站和外掛。
 - `main`：只放正式版，官方外掛目錄追蹤這個分支。
-- 版本號是 `1.1.1`，每次提交另有 build，格式 `YYMMDDNN`，記在 `BUILD`，取各分支最大的值再加 1。tag 是 `v1.1.1_b26122501`。
+- 版本號是 `1.1.1`，每次提交另有 build，格式 `YYMMDDNN`，記在 `BUILD`，取各分支最大的值再加 1，並顯示在網頁左上角。tag 是 `v1.1.1_b26122501`。
 
 | 時機 | 指令 |
 |---|---|

@@ -3,7 +3,7 @@
 // 平常在 develop 執行。急修時在 main 執行：只開這次的待辦檔，不結轉、不封版。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, SKILL, fail, git, isVersion, newer, pageVersion, readVersion, tagOf } from './lib.mjs';
+import { ROOT, fail, git, isVersion, newer, pageVersion, readBuild, readVersion, tagOf, writeLabel } from './lib.mjs';
 
 const v = process.argv[2], old = readVersion(), branch = git('branch', '--show-current');
 if (!isVersion(v)) fail('請給版本號，例如 node scripts/prepare.mjs 1.1.2');
@@ -24,7 +24,7 @@ const moved = left.map((l, i) => {
 
 const edit = (f, fn) => { const p = join(ROOT, f); writeFileSync(p, fn(readFileSync(p, 'utf8'))); };
 edit('plugin/.claude-plugin/plugin.json', (s) => s.replace(/("version": )"[^"]+"/, `$1"${v}"`));
-edit(`${SKILL}/app/index.html`, (s) => s.replace(/<small>v[\d.]+<\/small>/, `<small>v${v}</small>`));
+writeLabel(v, readBuild());
 if (readVersion() !== v || pageVersion() !== v) fail('版本號沒有寫入成功');
 edit('CHANGELOG.md', (s) => s.replace('\n## ', `\n## ${v}\n\n## `));
 
