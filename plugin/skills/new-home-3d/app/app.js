@@ -387,6 +387,8 @@ function unreachable() { const g = makeGrid(), ok = new Set(); for (let i = 0; i
 function status() { const no = unreachable(); $('warn').hidden = !no.length; $('warn').textContent = no.length ? `家具擋住通道，走不進${no.join('、')}` : ''; const it = item(selected), f = $('fit'); if (it && f && bulky(it)) { const bad = problem(it); f.className = bad ? 'bad' : ''; f.textContent = bad || (mode === 'plan' ? '拖曳移動，圖上會標出和四周的距離' : '切到「平面」可以拖曳移動'); } }
 let sayT; function say(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('toast').classList.remove('on'), 2800); }
 $('room').innerHTML = rooms.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+const sumM2 = (list) => list.reduce((a, r) => a + m2(r), 0), outdoor = rooms.filter((r) => r.outdoor);
+$('total').textContent = `全室 ${sumM2(indoor).toFixed(1)} m²，約 ${(sumM2(indoor) * 0.3025).toFixed(1)} 坪` + (outdoor.length ? `（${outdoor.map((r) => r.name).join('、')}另計 ${(sumM2(outdoor) * 0.3025).toFixed(1)} 坪）` : '');
 $('room').onchange = (e) => { selected = null; mark(); gotoRoom(e.target.value); };
 $('time').value = hour; $('time').oninput = (e) => { setTime(+e.target.value); const h = Math.floor(hour); $('clock').textContent = `${h}:${hour % 1 ? '30' : '00'}`; };
 $('undo').onclick = back; $('redo').onclick = fwd;

@@ -51,7 +51,8 @@ input[type=range]{accent-color:var(--acc);width:100%;height:28px}
 aside{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100%;min-height:0}
 .where{display:flex;gap:10px;align-items:center;padding:14px 16px 8px}
 select{background:var(--soft);border:0;border-radius:10px;min-height:44px;padding:0 10px;font-weight:600;flex:none}
-#area{font-size:14px;color:var(--mute)}
+#area,#total{font-size:14px;color:var(--mute)}
+#total{margin:0;padding:0 16px 8px}
 nav{display:grid;grid-template-columns:repeat(4,1fr);padding:0 12px;border-bottom:1px solid var(--line)}
 nav button{border-radius:0;padding:0;min-height:44px;border-bottom:3px solid transparent}
 nav [aria-selected=true]{border-color:var(--acc);font-weight:600}
