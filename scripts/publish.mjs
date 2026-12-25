@@ -1,10 +1,10 @@
 // 發布一個已經打好的 tag：node scripts/publish.mjs 1.1.2 [--site ../myopen] [--dry-run]
 // 三個地方都從同一個 tag 產生：GitHub Release、main 分支（官方外掛目錄追蹤這裡）、myopen 網站。
-// 中途失敗可以重跑，已完成的步驟會跳過。需要 git 和已登入的 gh。
+// 同一個版本有多個 build 時，發布最新的 tag。中途失敗可以重跑，已完成的步驟會跳過。需要 git 和已登入的 gh。
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ROOT, fail, git, isVersion, notes, readBuild, readVersion, run, show, tagOf } from './lib.mjs';
+import { ROOT, fail, git, isVersion, notes, readBuild, readVersion, run, show, tagOf, zipName } from './lib.mjs';
 
 const args = process.argv.slice(2), v = args[0], tag = isVersion(v) ? tagOf(v) : '', dry = args.includes('--dry-run');
 const site = resolve(ROOT, args.includes('--site') ? args[args.indexOf('--site') + 1] : '../myopen');
@@ -25,7 +25,7 @@ git('worktree', 'add', '--detach', src, tag);
 try {
   if (`v${readVersion(src)}_b${readBuild(src)}` !== tag) fail(`${tag} 裡的版本是 v${readVersion(src)}_b${readBuild(src)}`);
   show('node', ['scripts/build.mjs'], { cwd: src });
-  const zip = join(src, 'dist/site/downloads/new-home-3d.zip');
+  const file = zipName(v, readBuild(src)), zip = join(src, 'dist', file);
 
   if (!dry) web('pull', '--ff-only', 'origin', 'main');
   rmSync(join(site, 'myhome3d'), { recursive: true, force: true });
@@ -33,7 +33,7 @@ try {
   // 換掉 _redirects 裡 New Home 3D 那一段，其他網站的規則不動
   const rules = join(site, '_redirects'), old = existsSync(rules) ? readFileSync(rules, 'utf8') : '';
   const others = old.split('\n').filter((l) => !/^(# New Home 3D|\/(home3d|new-home-3d|myhome3d)([\/\s]|$))/.test(l)).join('\n').trimEnd();
-  writeFileSync(rules, `${others}\n${readFileSync(join(src, 'site/redirects.txt'), 'utf8')}`.trimStart());
+  writeFileSync(rules, `${others}\n${readFileSync(join(src, 'site/redirects.txt'), 'utf8').replaceAll('{zip}', file)}`.trimStart());
   web('add', '-A', 'myhome3d', '_redirects');
   if (dry) { console.log(web('diff', '--cached', '--stat')); console.log('\n試跑完成，沒有推送。myopen 的變更還在暫存區'); }
   else {
@@ -45,10 +45,10 @@ try {
     let rel;
     try { rel = JSON.parse(run('gh', ['api', `repos/${repo}/releases/tags/${tag}`], { stdio: ['ignore', 'pipe', 'ignore'] })); } catch { /* 還沒有這一版 */ }
     if (!rel) {
-      writeFileSync(join(tmp, 'notes.json'), JSON.stringify({ tag_name: tag, name: `New Home 3D v${v}`, body: notes(v, src) }));
+      writeFileSync(join(tmp, 'notes.json'), JSON.stringify({ tag_name: tag, name: `New Home 3D ${tag}`, body: notes(v, src) }));
       rel = JSON.parse(gh('-X', 'POST', `repos/${repo}/releases`, '--input', join(tmp, 'notes.json')));
     }
-    if (!rel.assets?.some((a) => a.name === 'new-home-3d.zip')) gh('-X', 'POST', `https://uploads.github.com/repos/${repo}/releases/${rel.id}/assets?name=new-home-3d.zip`, '-H', 'Content-Type: application/zip', '--input', zip);
+    if (!rel.assets?.some((a) => a.name === file)) gh('-X', 'POST', `https://uploads.github.com/repos/${repo}/releases/${rel.id}/assets?name=${file}`, '-H', 'Content-Type: application/zip', '--input', zip);
 
     // 3. 網站，推上去後 Cloudflare Pages 自動部署
     if (web('status', '--porcelain')) web('commit', '-m', `feat: New Home 3D ${tag}`, '-m', `來源：${repo}@${commit.slice(0, 7)}`);

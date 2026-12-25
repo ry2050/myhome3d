@@ -45,6 +45,7 @@ node scripts/build.mjs                          # 產生 dist/，Skill zip 檔�
 | 開始準備新版 | `node scripts/prepare.mjs 1.1.2`：升版本號、開新的待辦檔、結轉未完成項目並封版舊檔 |
 | 急修正式版 | 在 `main` 執行 `prepare.mjs`、修正、`release.mjs`，馬上合回 `develop` 後再發布 |
 | 進版 | `node scripts/release.mjs 1.1.2`：檢查、打包、移動 `main`、打 tag，只動本機 |
+| 同版本再發布 | `node scripts/release.mjs 1.1.1 --same-version`：版本號不變，用新的 build 打新的 tag。上架官方目錄後少用，外掛靠版本號判斷要不要更新 |
 | 發布 | `node scripts/publish.mjs 1.1.2`：從 tag 重新打包，更新 GitHub Release、`main` 和 [myopen](https://github.com/ry2050/myopen) 網站 |
 
 `publish.mjs` 預設 myopen 在隔壁資料夾 `../myopen`，可以用 `--site` 指定，加 `--dry-run` 試跑。GitHub Release 的說明取自 `CHANGELOG.md`。

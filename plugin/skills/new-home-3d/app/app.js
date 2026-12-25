@@ -212,7 +212,7 @@ function mark() {
 
 /* ── 相機與人物 ──────────────────────────── */
 const orbit = { yaw: 0.42, pitch: 0.98, dist: C.size * 1.55, x: C.x, z: C.z + 0.4 };
-const me = { x: START.x, z: START.z, face: Math.PI, yaw: Math.PI, pitch: -0.12, walk: 0, path: [], moving: false };
+const me = { x: START.x, z: START.z, face: Math.PI, yaw: Math.PI, pitch: -0.12, walk: 0, amp: 0, stall: 0, path: [], moving: false };
 // 身高（公尺）：人物原始模型含頭髮 1.75，眼睛約在身高的 94%
 let tall = clamp(+store.get('height', 170) || 170, 80, 210) / 100; const eye = () => Math.min(tall * 0.94, WALL_H - 0.12);
 const person = new THREE.Group(), limbs = [];
@@ -244,25 +244,39 @@ function keepMain(g) {
 function route(tx, tz) {
   const g = makeGrid(), from = cellOf(me.x, me.z), prev = new Int32Array(g.length).fill(-1), q = [from]; prev[from] = from; let best = from, bd = 1e9;
   for (let k = 0; k < q.length; k++) { const i = q[k], [x, z] = cellXZ(i), d = (x - tx) ** 2 + (z - tz) ** 2; if (d < bd) { bd = d; best = i; } const cx = i % GW; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const nx = cx + dx, j = i + dx + dz * GW; if (nx < 0 || nx >= GW || j < 0 || j >= g.length || prev[j] >= 0 || g[j]) continue; if (dx && dz && (g[i + dx] || g[i + dz * GW])) continue; prev[j] = i; q.push(j); } }
-  const p = []; for (let i = best; i !== from; i = prev[i]) p.unshift(cellXZ(i)); return p;
+  const p = []; for (let i = best; i !== from; i = prev[i]) p.unshift(cellXZ(i)); return straighten(p);
+}
+// 走得直的地方就走直線，不沿著格子走成鋸齒
+function straighten(p) {
+  const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.04); for (let i = 1; i < n; i++) if (blocked(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, 0.185)) return false; return true; };
+  const out = []; let from = [me.x, me.z];
+  for (let i = 0; i < p.length; i++) if (i === p.length - 1 || !clear(from, p[i + 1])) { out.push(p[i]); from = p[i]; }
+  return out;
 }
 function freeSpot(r) { const g = makeGrid(); let best = null, bd = 1e9; const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2; for (let i = 0; i < g.length; i++) { if (g[i]) continue; const [x, z] = cellXZ(i); if (roomAt(x, z) !== r) continue; const d = (x - cx) ** 2 + (z - cz) ** 2; if (d < bd) { bd = d; best = [x, z]; } } return best || [cx, cz]; }
 // 進房間時，挑最開闊的方向看
 const openAt = (a) => { let d = 0; while (d < 7 && !inBox(me.x + Math.sin(a) * d, me.z + Math.cos(a) * d, 0.02)) d += 0.1; return d; };
 function lookBest() { let best = 0, bd = -1; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, d = openAt(a); if (d > bd) { bd = d; best = a; } } me.yaw = me.face = best; }
-function gotoRoom(id) { room = id; const r = roomById(id); if (mode === 'plan') { orbit.x = (r.x0 + r.x1) / 2; orbit.z = (r.z0 + r.z1) / 2; orbit.dist = clamp(Math.max(r.x1 - r.x0, r.z1 - r.z0) * 2.3, 5, 14); } else { [me.x, me.z] = freeSpot(r); me.path = []; lookBest(); } ui(); draw(); }
+function gotoRoom(id) { room = id; const r = roomById(id); if (mode === 'plan') { orbit.x = (r.x0 + r.x1) / 2; orbit.z = (r.z0 + r.z1) / 2; orbit.dist = clamp(Math.max(r.x1 - r.x0, r.z1 - r.z0) * 2.3, 5, 14); } else { [me.x, me.z] = freeSpot(r); me.path = []; camD = 9; lookBest(); } ui(); draw(); }
+// 第三人稱鏡頭在人物後方多遠才不會穿牆。camD 是目前距離：遇到牆馬上靠近，離開牆再慢慢退回
+let camD = 9;
+function camRoom() {
+  const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), ok = (d) => !inBox(me.x - dx * d, me.z - dz * d, 0.14) && roomAt(me.x - dx * d, me.z - dz * d);
+  let a = 0.15, b = a; while (b < 2.5 && ok(b)) { a = b; b += 0.05; } if (b >= 2.5) return 2.5;
+  for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a;
+}
 function camera() {
   if (mode === 'plan') { const { yaw, pitch, dist, x, z } = orbit; cam.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(x, 0, z); }
   else {
     const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), cp = Math.cos(me.pitch), sp = Math.sin(me.pitch);
     if (mode === 'first') { const y = eye(); cam.position.set(me.x, y, me.z); cam.lookAt(me.x + dx * cp, y + sp, me.z + dz * cp); }
-    else { let d = 0.15; while (d < 2.5 && !inBox(me.x - dx * d, me.z - dz * d, 0.14) && roomAt(me.x - dx * d, me.z - dz * d)) d += 0.05; cam.position.set(me.x - dx * d * cp, clamp(eye() - sp * d + 0.14, 0.4, WALL_H - 0.12), me.z - dz * d * cp); cam.lookAt(me.x + dx * 0.9, eye() * 0.845 + sp * 0.9, me.z + dz * 0.9); person.visible = d > 0.75; }
+    else { const d = Math.min(camD, camRoom()); cam.position.set(me.x - dx * d * cp, clamp(eye() - sp * d + 0.14, 0.4, WALL_H - 0.12), me.z - dz * d * cp); cam.lookAt(me.x + dx * 0.9, eye() * 0.845 + sp * 0.9, me.z + dz * 0.9); person.visible = d > 0.75; }
   }
   person.scale.setScalar(tall / 1.75); person.position.set(me.x, 0, me.z); person.rotation.y = me.face;
-  const sw = me.moving ? Math.sin(me.walk * 7.2) * 0.55 : 0; for (const [l, s] of limbs) l.rotation.x = sw * s;
+  const sw = Math.sin(me.walk * 7.2) * 0.55 * me.amp; for (const [l, s] of limbs) l.rotation.x = sw * s;
 }
 function setMode(m) {
-  const enter = mode === 'plan'; mode = m; const plan = m === 'plan'; gLow.visible = plan; gFull.visible = !plan; sky.visible = !plan;
+  const enter = mode === 'plan'; mode = m; camD = 9; const plan = m === 'plan'; gLow.visible = plan; gFull.visible = !plan; sky.visible = !plan;
   cam.fov = plan ? 42 : m === 'first' ? 68 : 62; person.visible = m === 'third';
   for (const it of state.items) meshes.get(it.id).visible = !(plan && CATALOG[it.type].high);
   if (!plan && blocked(me.x, me.z)) { [me.x, me.z] = freeSpot(roomById(room)); lookBest(); }
@@ -334,10 +348,12 @@ for (const t of ['pointerup', 'pointercancel']) joy.addEventListener(t, () => { 
 function step(dt) {
   let f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - stick.y, s = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0) + stick.x; const turnK = (keys.has('arrowleft') ? 1 : 0) - (keys.has('arrowright') ? 1 : 0);
   if (mode === 'plan') { if (f || s || turnK) { const k = dt * orbit.dist * 0.5, c = Math.cos(orbit.yaw), n = Math.sin(orbit.yaw); s -= turnK; orbit.x = clamp(orbit.x + (s * c - f * n) * k, B.x0, B.x1); orbit.z = clamp(orbit.z + (-s * n - f * c) * k, B.z0, B.z1); draw(); } return; }
-  if (turnK) { me.yaw += turnK * dt * 1.9; draw(); } let vx = 0, vz = 0; const was = me.moving;
+  if (turnK) { me.yaw += turnK * dt * 1.9; draw(); } let vx = 0, vz = 0, reach = 9; const was = me.moving;
   if (Math.abs(f) + Math.abs(s) > 0.08) { const a = Math.sin(me.yaw), b = Math.cos(me.yaw); vx = a * f - b * s; vz = b * f + a * s; const l = Math.max(1, Math.hypot(vx, vz)); vx /= l; vz /= l; }
-  else if (me.path.length) { const [tx, tz] = me.path[0], dx = tx - me.x, dz = tz - me.z, l = Math.hypot(dx, dz); if (l < 0.07) me.path.shift(); else { vx = dx / l; vz = dz / l; let da = Math.atan2(vx, vz) - me.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); me.yaw += da * Math.min(1, dt * 2.4); } }
-  me.moving = !!(vx || vz); if (me.moving) { const v = 1.45 * dt, nx = me.x + vx * v, nz = me.z + vz * v, stuck = blocked(me.x, me.z, 0.17); if (stuck || !blocked(nx, me.z, 0.17)) me.x = nx; if (stuck || !blocked(me.x, nz, 0.17)) me.z = nz; let da = Math.atan2(vx, vz) - me.face; da = Math.atan2(Math.sin(da), Math.cos(da)); me.face += da * Math.min(1, dt * 11); me.walk += dt; const r = roomAt(me.x, me.z); if (r && r.id !== room) { room = r.id; ui(); } if (mode === 'third') renderer.shadowMap.needsUpdate = true; draw(); } else if (was) draw();
+  else { while (me.path.length && Math.hypot(me.path[0][0] - me.x, me.path[0][1] - me.z) < 0.01) me.path.shift(); if (me.path.length) { const [tx, tz] = me.path[0], dx = tx - me.x, dz = tz - me.z, l = Math.hypot(dx, dz); reach = l; vx = dx / l; vz = dz / l; let da = Math.atan2(vx, vz) - me.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); me.yaw += da * Math.min(1, dt * 2.4); } }
+  me.moving = !!(vx || vz); if (me.moving) { const v = Math.min(1.45 * dt, reach), ox = me.x, oz = me.z, nx = me.x + vx * v, nz = me.z + vz * v, stuck = blocked(me.x, me.z, 0.17); if (stuck || !blocked(nx, me.z, 0.17)) me.x = nx; if (stuck || !blocked(me.x, nz, 0.17)) me.z = nz; me.stall = Math.hypot(me.x - ox, me.z - oz) < v * 0.05 ? me.stall + dt : 0; if (me.stall > 0.3) me.path = []; let da = Math.atan2(vx, vz) - me.face; da = Math.atan2(Math.sin(da), Math.cos(da)); me.face += da * Math.min(1, dt * 11); me.walk += dt; const r = roomAt(me.x, me.z); if (r && r.id !== room) { room = r.id; ui(); } if (mode === 'third') renderer.shadowMap.needsUpdate = true; draw(); } else if (was) draw();
+  if (me.moving || me.amp) { me.amp += ((me.moving ? 1 : 0) - me.amp) * Math.min(1, dt * 10); if (!me.moving && me.amp < 0.01) me.amp = 0; if (mode === 'third') renderer.shadowMap.needsUpdate = true; draw(); }
+  if (mode === 'third') { const t = camRoom(), n = t <= camD ? t : t - camD < 0.002 ? t : camD + (t - camD) * Math.min(1, dt * 4); if (n !== camD) { camD = n; draw(); } }
 }
 
 /* ── 編輯 ─────────────────────────────── */

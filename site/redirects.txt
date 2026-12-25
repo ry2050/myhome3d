@@ -1,14 +1,16 @@
 # New Home 3D：網址和資料夾都是 /myhome3d/，舊網址是 /home3d/ 和 /new-home-3d/。這一段由 myhome3d 的發布腳本產生
 /myhome3d                             /myhome3d/demo/  302
 /myhome3d/                            /myhome3d/demo/  302
+/myhome3d/downloads/new-home-3d.zip   /myhome3d/downloads/{zip}  302
 /myhome3d/demo/v1                     /myhome3d/demo/  301
 /myhome3d/demo/v1/*                   /myhome3d/demo/  301
 /new-home-3d                          /myhome3d/demo/  301
 /new-home-3d/demo/v1                  /myhome3d/demo/  301
 /new-home-3d/demo/v1/*                /myhome3d/demo/  301
+/new-home-3d/downloads/new-home-3d.zip /myhome3d/downloads/{zip}  302
 /new-home-3d/process.html             /myhome3d/process  301
 /new-home-3d/*                        /myhome3d/:splat  301
-/home3d/downloads/floor-plan-3d.zip   /myhome3d/downloads/new-home-3d.zip  301
+/home3d/downloads/floor-plan-3d.zip   /myhome3d/downloads/{zip}  302
 /home3d                               /myhome3d/demo/  301
 /home3d/process.html                  /myhome3d/process  301
 /home3d/*                             /myhome3d/:splat  301

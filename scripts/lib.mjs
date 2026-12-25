@@ -32,4 +32,7 @@ export const nextBuild = () => {
   if (now === day + '99') fail('今天的流水號用完了');
   return now.startsWith(day) ? String(Number(now) + 1) : day + '01';
 };
-export const tagOf = (v) => git('tag', '-l', `v${v}_b*`).split('\n')[0];
+// 同一個版本可以用新的 build 再發布，取最新的那個 tag
+export const tagOf = (v) => git('tag', '-l', `v${v}_b*`).split('\n').sort().at(-1);
+// 下載檔名都帶版本和 build，下載的人才知道自己拿到哪一版
+export const zipName = (v, b) => `new-home-3d_v${v}_b${b}.zip`;
