@@ -70,6 +70,10 @@
         <figure><img class="lead-shot" src="images/en/first.jpg" width="1440" height="810" loading="lazy" alt="First-person view of the living room in the Natural wood style"><figcaption>First person, in 2 pm light</figcaption></figure>
         <figure><img class="lead-shot" src="images/en/night.jpg" width="1440" height="810" loading="lazy" alt="Main bedroom at night with the bedside lamps on"><figcaption>The same home at 7 pm</figcaption></figure>
       </div>
+      <figure class="film">
+        <video class="lead-shot" src="video/tour-en.mp4" poster="video/poster-tour-en.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="Demo video: walk through the 3D home, change height, move furniture, measure, switch styles and see it at night"></video>
+        <figcaption>See how it works in 74 seconds, with music. Recorded in the online demo, which uses a fictional floor plan.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -170,6 +174,9 @@ Finally, tell me which dimensions are estimates.</pre>
       catch (e) { getSelection().selectAllChildren(p); this.textContent = 'Selected. Now press copy'; }
       setTimeout(() => { this.textContent = 'Copy prompt'; }, 2500);
     });
+    // 播一支影片時，暫停另一支
+    const films = [...document.querySelectorAll('.film video')];
+    for (const v of films) v.addEventListener('play', () => films.forEach((o) => o !== v && o.pause()));
   </script>
 </body>
 

@@ -70,6 +70,10 @@
         <figure><img class="lead-shot" src="images/first.jpg" width="1440" height="810" loading="lazy" alt="原木風格客廳的第一人稱視角"><figcaption>第一人稱，下午兩點的光線</figcaption></figure>
         <figure><img class="lead-shot" src="images/night.jpg" width="1440" height="810" loading="lazy" alt="主臥晚上開著床頭燈"><figcaption>把時間拉到晚上七點</figcaption></figure>
       </div>
+      <figure class="film">
+        <video class="lead-shot" src="video/tour.mp4" poster="video/poster-tour.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="示範影片：走進 3D 房子、換身高、搬家具、量距離、換風格和看晚上的光線"></video>
+        <figcaption>74 秒看怎麼操作，有配樂。用的是線上示範，格局是虛構的。</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -170,6 +174,9 @@
       catch (e) { getSelection().selectAllChildren(p); this.textContent = '已選取，請按複製'; }
       setTimeout(() => { this.textContent = '複製提示詞'; }, 2500);
     });
+    // 播一支影片時，暫停另一支
+    const films = [...document.querySelectorAll('.film video')];
+    for (const v of films) v.addEventListener('play', () => films.forEach((o) => o !== v && o.pause()));
   </script>
 </body>
 
