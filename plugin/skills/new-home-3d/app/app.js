@@ -177,6 +177,7 @@ function applyColors() { for (const r of rooms) { wallMat.get(r.id).color.set(st
 const snap = () => JSON.stringify(state);
 function commit(fn, light) { undo.push(snap()); if (undo.length > 60) undo.shift(); redo.length = 0; fn(); if (light) light(); else applyAll(); store.set('draft', state); ui(); }
 function restore(json) { state = JSON.parse(json); nextId = Math.max(0, ...state.items.map((i) => i.id)) + 1; if (!state.items.some((i) => i.id === selected)) selected = null; applyAll(); store.set('draft', state); ui(); }
+const replaceState = (json) => { undo.push(snap()); if (undo.length > 60) undo.shift(); redo.length = 0; restore(json); };
 const back = () => { if (undo.length) { redo.push(snap()); restore(undo.pop()); } }, fwd = () => { if (redo.length) { undo.push(snap()); restore(redo.pop()); } };
 const item = (id) => state.items.find((i) => i.id === id);
 const boxOf = (it) => { const s = sizeOf(it), c = Math.abs(Math.cos(it.r * R)), n = Math.abs(Math.sin(it.r * R)), w = (s.w * c + s.d * n) / 2, d = (s.w * n + s.d * c) / 2; return { x0: it.x - w, x1: it.x + w, z0: it.z - d, z1: it.z + d }; };
@@ -340,6 +341,7 @@ function select(id) { selected = id; const it = item(id); if (it) { tab = CATALO
 const one = (id, fn) => commit(() => fn(item(id)), () => { rebuild(item(id)); grid = null; paintAO(); mark(); setTime(hour); });
 const turn = (a) => one(selected, (it) => { it.r = ((it.r + a + 180) % 360 + 360) % 360 - 180; hug(it); });
 function removeItem(id) { commit(() => { state.items = state.items.filter((i) => i.id !== id); if (selected === id) selected = null; }); }
+function clearItems() { const n = state.items.length; commit(() => { state.items = []; selected = null; }); say(`已移除全屋 ${n} 件，按復原可以找回`); }
 function addItem(type, o = {}) {
   const r = roomById(room), c = CATALOG[type]; const it = { type, r: 0, x: 0, z: 0, ...o, id: nextId++ };
   if (c.wall) Object.assign(it, wallSpot(r, it)); else { const [x, z] = spotFor(r, it); it.x = x; it.z = z; }
@@ -375,7 +377,7 @@ function ui() {
   $('area').textContent = `${m2(r).toFixed(1)} m²，約 ${(m2(r) * 0.3025).toFixed(1)} 坪`;
   const line = (i) => { const s = sizeOf(i), c = CATALOG[i.type]; return `<li><button data-pick="${i.id}" aria-pressed="${i.id === selected}"><b>${c.name}${i.type === 'art' ? `：${i.img ? '自己的圖' : ARTS[i.art]}` : ''}</b><small>${cm(s.w)} × ${cm(c.wall ? s.h : s.d)} cm</small></button><button class="x" data-del="${i.id}" aria-label="移除${c.name}">×</button></li>`; };
   let h = '';
-  if (tab === 'items') h = (it && it.type !== 'art' ? editor(it) : '') + `<ul class="list">${here.filter((i) => i.type !== 'art').map(line).join('') || '<li class="none">這個空間還沒有家具，到「家具」加一件。</li>'}</ul>`;
+  if (tab === 'items') h = (it && it.type !== 'art' ? editor(it) : '') + `<ul class="list">${here.filter((i) => i.type !== 'art').map(line).join('') || '<li class="none">這個空間還沒有家具，到「家具」加一件。</li>'}</ul>` + (state.items.length ? `<button class="wide danger" data-do="clear">移除全部家具（全屋 ${state.items.length} 件）</button>` : '');
   if (tab === 'add') { const by = {}; for (const [k, c] of Object.entries(CATALOG)) if (k !== 'art') (by[c.group] ||= []).push([k, c]); h = `<p class="hint">點一下就放進${r.name}，之後可以改成你想買的尺寸。</p>` + Object.entries(by).map(([g, l]) => `<h3>${g}</h3><div class="cat">${l.map(([k, c]) => `<button data-add="${k}"><b>${c.name}</b><small>${cm(c.w)} × ${cm(c.d)}</small></button>`).join('')}</div>`).join(''); }
   if (tab === 'art') h = (it && it.type === 'art' ? editor(it) : '') + `<p class="hint">${it && it.type === 'art' ? '點一張圖，換掉選取的畫。' : `點一張圖，掛到${r.name}牆上。`}</p><div class="arts">${Object.entries(ARTS).map(([k, n]) => `<button data-art="${k}"><canvas width="120" height="90" data-draw="${k}"></canvas>${n}</button>`).join('')}<label class="up"><input type="file" id="upload" accept="image/*"><span>用自己的圖</span></label></div><ul class="list">${here.filter((i) => i.type === 'art').map(line).join('')}</ul>`;
   if (tab === 'color') h = `<h3>${r.name}的牆</h3>${swatch(PAINT, state.walls[room], 'paint', '牆面顏色')}<button class="wide" data-do="paintall">全室內都用這個牆色</button><h3>${r.name}的地板</h3><div class="floors">${Object.entries(FLOOR_NAMES).map(([k, n]) => `<button data-floor="${k}" aria-pressed="${state.floors[room] === k}"><i style="background:${FLOOR_COLORS[k]}"></i>${n}</button>`).join('')}</div>`;
@@ -404,6 +406,7 @@ $('pane').onclick = (e) => {
   if (d.floor) commit(() => { state.floors[room] = d.floor; }, applyColors);
   if (d.art) { if (it && it.type === 'art') one(it.id, (q) => { q.art = d.art; delete q.img; }); else addItem('art', { art: d.art }); }
   if (d.do === 'unselect') select(null); if (d.do === 'turn') turn(90); if (d.do === 'turn15') turn(15); if (d.do === 'remove') removeItem(it.id); if (d.do === 'copy') { const { id, x, z, r, ...o } = it; addItem(it.type, { ...o, r }); }
+  if (d.do === 'clear') clearItems();
   if (d.do === 'paintall') commit(() => { for (const q of indoor) state.walls[q.id] = state.walls[room]; }, applyColors);
 };
 $('pane').onchange = (e) => {
@@ -412,12 +415,29 @@ $('pane').onchange = (e) => {
 };
 /* 儲存的版本與匯出 */
 const box = $('saves');
-function listSaves() { const l = store.get('saves', []); $('savelist').innerHTML = l.map((s, i) => `<li><button data-load="${i}"><b>${esc(s.name)}</b><small>${esc((STYLES[s.state.style] || {}).name || '')}，${s.state.items.length} 件</small></button><button class="x" data-drop="${i}" aria-label="刪除${esc(s.name)}">×</button></li>`).join('') || '<li class="none">還沒有儲存的版本。</li>'; }
-$('save').onclick = () => { listSaves(); $('name').value = `${STYLES[state.style].name} ${new Date().getMonth() + 1}/${new Date().getDate()}`; $('layout').value = ''; box.showModal(); };
-$('saveform').onsubmit = (e) => { e.preventDefault(); const l = store.get('saves', []); l.unshift({ name: $('name').value.trim() || '未命名', state: JSON.parse(snap()) }); if (store.set('saves', l.slice(0, 20))) { listSaves(); say('已存在這台裝置的瀏覽器'); } else say('瀏覽器空間不足，請改用「複製配置」'); };
-$('savelist').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const l = store.get('saves', []); if (b.dataset.load) { undo.push(snap()); restore(JSON.stringify(l[b.dataset.load].state)); box.close(); } else { l.splice(+b.dataset.drop, 1); store.set('saves', l); listSaves(); } };
+const saves = () => store.get('saves', []);
+let savesBefore = null; // 刪除或覆蓋前的清單，讓面板裡的「復原」用
+function listSaves(msg = '', before = null) {
+  savesBefore = before; $('savemsg').hidden = !msg; $('savemsg').firstElementChild.textContent = msg; $('saveundo').hidden = !before;
+  const when = (t) => { const d = new Date(t); return `，${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  $('savelist').innerHTML = saves().map((s, i) => { const n = esc(s.name); return `<li><div class="ver"><b title="${n}">${n}</b><small>${esc((STYLES[s.state.style] || {}).name || '')}，${s.state.items.length} 件${s.at ? when(s.at) : ''}</small></div><button data-load="${i}" aria-label="載入${n}">載入</button><button data-over="${i}" aria-label="用目前配置覆蓋${n}">覆蓋</button><button class="x" data-drop="${i}" aria-label="刪除${n}">×</button></li>`; }).join('') || '<li class="none">還沒有版本。取個名字，按「存成新版本」。</li>';
+}
+// 名稱重複時加上 (2)、(3)
+function freeName(name) { const used = new Set(saves().map((s) => s.name)); let n = name; for (let i = 2; used.has(n); i++) n = `${name} (${i})`; return n; }
+const suggest = () => { $('name').value = freeName(`${STYLES[state.style].name} ${new Date().getMonth() + 1}/${new Date().getDate()}`); };
+const version = (name) => ({ name, at: Date.now(), state: JSON.parse(snap()) });
+const FULL = '瀏覽器空間不足，沒有存成功。請刪除舊版本，或改用「複製目前配置」';
+$('save').onclick = () => { listSaves(); suggest(); $('layout').value = ''; box.showModal(); };
+$('saveform').onsubmit = (e) => { e.preventDefault(); const name = freeName($('name').value.trim() || '未命名'); if (store.set('saves', [version(name), ...saves()])) { listSaves(`已存成「${name}」`); suggest(); } else listSaves(FULL); };
+$('savelist').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, l = saves(), old = saves(), s = l[d.load ?? d.over ?? d.drop]; if (!s) return;
+  if (d.load) { replaceState(JSON.stringify(s.state)); box.close(); say(`已載入「${s.name}」，按復原可以回到剛才的配置`); }
+  if (d.over) { l[d.over] = version(s.name); if (store.set('saves', l)) listSaves(`已用目前配置覆蓋「${s.name}」`, old); else listSaves(FULL); }
+  if (d.drop) { l.splice(+d.drop, 1); store.set('saves', l); listSaves(`已刪除「${s.name}」`, old); }
+};
+$('saveundo').onclick = () => { if (savesBefore) listSaves(store.set('saves', savesBefore) ? '已復原' : FULL); };
 $('copy').onclick = async () => { const t = JSON.stringify(state); try { await navigator.clipboard.writeText(t); say('配置已複製'); } catch { $('layout').value = t; $('layout').select(); } };
-$('paste').onclick = () => { try { const s = JSON.parse($('layout').value); if (!STYLES[s.style] || !Array.isArray(s.items)) throw 0; const hex = (c) => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c); const num = (v) => typeof v === 'number' && isFinite(v); s.items = s.items.filter((i) => CATALOG[i.type] && num(i.x) && num(i.z) && num(i.r)).map((i, n) => { const o = { type: i.type, x: i.x, z: i.z, r: i.r, id: n + 1 }; for (const k of ['w', 'd', 'h', 'y']) if (num(i[k])) o[k] = clamp(i[k], 0.05, 6); if (hex(i.color)) o.color = i.color; if (i.type === 'art') o.art = ARTS[i.art] ? i.art : 'sun'; if (['round', 'oval'].includes(i.form)) o.form = i.form; if (typeof i.img === 'string' && i.img.startsWith('data:image/')) o.img = i.img; return o; }); const base = styleState(s.style); for (const r of rooms) { if (!hex(s.walls?.[r.id])) (s.walls ||= {})[r.id] = base.walls[r.id]; if (!FLOOR_NAMES[s.floors?.[r.id]] && !['tile', 'deck'].includes(s.floors?.[r.id])) (s.floors ||= {})[r.id] = base.floors[r.id]; } undo.push(snap()); restore(JSON.stringify({ style: s.style, walls: s.walls, floors: s.floors, items: s.items })); box.close(); say('已套用配置'); } catch { say('這段文字不是有效的配置，請重新複製一次'); } };
+$('paste').onclick = () => { try { const s = JSON.parse($('layout').value); if (!STYLES[s.style] || !Array.isArray(s.items)) throw 0; const hex = (c) => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c); const num = (v) => typeof v === 'number' && isFinite(v); s.items = s.items.filter((i) => CATALOG[i.type] && num(i.x) && num(i.z) && num(i.r)).map((i, n) => { const o = { type: i.type, x: i.x, z: i.z, r: i.r, id: n + 1 }; for (const k of ['w', 'd', 'h', 'y']) if (num(i[k])) o[k] = clamp(i[k], 0.05, 6); if (hex(i.color)) o.color = i.color; if (i.type === 'art') o.art = ARTS[i.art] ? i.art : 'sun'; if (['round', 'oval'].includes(i.form)) o.form = i.form; if (typeof i.img === 'string' && i.img.startsWith('data:image/')) o.img = i.img; return o; }); const base = styleState(s.style); for (const r of rooms) { if (!hex(s.walls?.[r.id])) (s.walls ||= {})[r.id] = base.walls[r.id]; if (!FLOOR_NAMES[s.floors?.[r.id]] && !['tile', 'deck'].includes(s.floors?.[r.id])) (s.floors ||= {})[r.id] = base.floors[r.id]; } replaceState(JSON.stringify({ style: s.style, walls: s.walls, floors: s.floors, items: s.items })); box.close(); say('已套用配置'); } catch { say('這段文字不是有效的配置，請重新複製一次'); } };
 $('close').onclick = () => box.close();
 
 /* ── 啟動 ─────────────────────────────── */

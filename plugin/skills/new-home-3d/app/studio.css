@@ -84,6 +84,7 @@ nav [aria-selected=true]{border-color:var(--acc);font-weight:600}
 .pickc:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .pickc input{opacity:0;width:100%;height:100%;cursor:pointer}
 .wide{width:100%;background:var(--soft);margin-top:12px}
+.danger{color:var(--bad)}
 .cat,.arts,.floors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cat button,.floors button{background:var(--soft);min-height:52px;text-align:left;padding:6px 12px;white-space:normal;line-height:1.3}
 .cat b{font-weight:500;display:block}
@@ -102,6 +103,15 @@ dialog p{font-size:14px;color:var(--mute);margin:12px 0}
 dialog form{display:flex;gap:8px;margin:12px 0}
 dialog form input,textarea{flex:1;width:100%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 12px;font-size:16px}
 dialog form button{background:var(--acc);color:var(--on);font-weight:600}
+#savemsg:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:4px 4px 4px 12px;min-height:44px;color:var(--ink)}
+#savemsg button{color:var(--acc);font-weight:600}
+#savelist{max-height:40vh;overflow-y:auto}
+#savelist li{gap:4px;padding:6px 0}
+#savelist .ver{flex:1;min-width:0}#savelist b,#savelist small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#savelist small{color:var(--mute);white-space:normal}
+#savelist li>button{flex:none;min-height:44px;padding:0 10px}
+#savelist [data-load]{background:var(--acc);color:var(--on);font-weight:600}
+#savelist .x{padding:0}
 dialog .row button{background:var(--soft);padding:0 6px}
 @media(max-width:1100px){.bar{grid-template-columns:1fr auto}.seg{grid-column:1/-1;grid-row:2;justify-self:center}.side{top:130px}#mini{top:130px;width:120px;height:105px}#toast{top:132px}}
 @media(max-width:860px){.dock{flex-direction:column;align-items:center}.clock{width:220px;flex:none;padding:2px 14px!important}#styles{max-width:100%}.help{bottom:168px}#joy{bottom:178px}}
