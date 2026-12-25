@@ -15,7 +15,7 @@
       } catch (e) {}
     })();
   </script>
-  <meta name="description" content="完整公開製作過程：從一支 GPT 示範影片開始，用 Claude 做出可以走進去、換風格、搬家具的 3D 新家，並整理成任何人都能下載的 Skill 和提示詞。" />
+  <meta name="description" content="把平面圖交給 Claude，變成可以走進去、換風格、搬家具的 3D 新家。下載 Skill，三個步驟就能做自己的家。" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
       <a href="../index.zh-hant.html" class="nav-logo">myopen.app</a>
       <ul class="nav-links">
         <li><a href="#make">自己做</a></li>
-        <li><a href="#process">製作過程</a></li>
+        <li><a href="#sample">範例</a></li>
         <li><a href="#limits">限制</a></li>
         <li>
           <button class="theme-toggle" data-theme-toggle aria-label="切換主題" title="切換主題">
@@ -52,7 +52,7 @@
     <div class="container">
       <p class="hero-eyebrow">New Home 3D</p>
       <h1>用 Claude 把平面圖變成 3D 新家</h1>
-      <p class="hero-sub">走進還沒裝潢的房子，換風格、搬家具、改牆色。這裡公開成品、原始碼和完整製作過程，也可以下載回去做自己的家。</p>
+      <p class="hero-sub">走進還沒裝潢的房子，換風格、搬家具、改牆色。下載 Skill，就能做自己的家。</p>
       <div class="acts">
         <a class="go main" href="demo/">打開示範</a>
         <a class="go" href="downloads/new-home-3d.zip" download>下載 Skill</a>
@@ -73,31 +73,15 @@
   <section id="make">
     <div class="container">
       <h2>做一個自己的家</h2>
-      <h3>方法一：安裝 Skill（建議）</h3>
-      <p>3D 程式已經寫好，Claude 只需要讀懂你的平面圖，所以比從零開始穩定。</p>
       <ol>
         <li>下載 <a href="downloads/new-home-3d.zip" download>new-home-3d.zip</a>，不用解壓縮。</li>
-        <li>在 Claude 的設定裡打開「程式碼執行與檔案建立」，再把 zip 上傳成自訂 Skill。免費方案也支援；公司帳號可能要請管理員開放。步驟以 <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude 說明中心</a>為準。</li>
-        <li>上傳平面圖，說「用這張平面圖做 3D 新家」。最好用有尺寸標註的圖。還沒有圖的話，可以先用下面的<a href="#sample">範例平面圖</a>。</li>
-        <li>Claude 會先列出每個房間的尺寸請你核對，確認後產生網頁。</li>
+        <li>在 Claude 的設定裡打開「程式碼執行與檔案建立」，再把 zip 上傳成自訂 Skill。詳細步驟看 <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude 說明中心</a>。</li>
+        <li>上傳平面圖，說「用這張平面圖做 3D 新家」。核對尺寸後就會產生網頁。</li>
       </ol>
-      <p>個人和非商業用途可以免費使用。商業用途，例如替客戶做設計，請先<a href="mailto:support@myopen.app">聯絡我們</a>。授權是 <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>。</p>
-      <p>之後換風格、搬家具、改尺寸都在網頁上自己操作，不用再問 Claude。</p>
-      <h3 id="sample">拿範例平面圖測試</h3>
-      <p>這張圖和<a href="demo/">示範</a>是同一個格局：三房兩廳兩衛，室內 27.3 坪。</p>
-      <ol>
-        <li>下載範例平面圖，上傳到 Claude，說「用這張平面圖做 3D 新家」。</li>
-        <li>核對 Claude 列出的尺寸。圖上應該讀到 12 個空間，例如客廳 440 × 400、主臥 380 × 410 公分。</li>
-        <li>打開產生的網頁，和<a href="demo/">示範</a>比對。隔間、門窗位置和總坪數應該一樣，家具擺法可能不同。</li>
-      </ol>
-      <figure class="sample">
-        <a href="images/floor-plan.png" target="_blank" rel="noopener"><img class="lead-shot" src="images/floor-plan.png" width="1980" height="1830" loading="lazy" alt="三房兩廳兩衛的平面圖，標註每個房間的公分尺寸"></a>
-        <figcaption>虛構格局，單位是公分。</figcaption>
-      </figure>
-      <div class="acts"><a class="go" href="images/floor-plan.png" download="new-home-3d-floor-plan.png">下載範例平面圖</a></div>
-      <h3>方法二：複製提示詞</h3>
-      <p>不想安裝就把這段和平面圖一起貼給 AI。每次都會從零寫程式，所以時間較長，結果也會不一樣。這段提示詞是從製作經驗整理的，還沒有單獨試跑過。</p>
-      <pre id="prompt">請把我上傳的室內平面圖做成一個可以走進去的 3D 網頁，用單一 HTML 檔和 Three.js 完成。
+      <details>
+        <summary>不想安裝？改用提示詞</summary>
+        <p>把這段和平面圖一起貼給 AI。每次都從零寫程式，比較花時間，結果也會不一樣。</p>
+        <pre id="prompt">請把我上傳的室內平面圖做成一個可以走進去的 3D 網頁，用單一 HTML 檔和 Three.js 完成。
 
 先做這件事，等我確認再開始寫程式：
 1. 用表格列出每個房間的寬 × 深（公尺）、門窗在哪一側。標明哪些是圖上寫的、哪些是你推估的。
@@ -117,52 +101,39 @@
 - 從大門走得到每個房間。
 - 沒有家具卡在牆裡或擋住門。
 最後告訴我哪些尺寸是推估的。</pre>
-      <button class="go" id="copy" type="button">複製提示詞</button>
+        <button class="go" id="copy" type="button">複製提示詞</button>
+      </details>
+    </div>
+  </section>
+
+  <section id="sample">
+    <div class="container">
+      <h2>沒有平面圖？先用範例試</h2>
+      <p>這張圖和<a href="demo/">示範</a>是同一個格局，做完可以直接比對隔間和尺寸。</p>
+      <figure class="sample">
+        <a href="images/floor-plan.png" target="_blank" rel="noopener"><img class="lead-shot" src="images/floor-plan.png" width="1980" height="1830" loading="lazy" alt="三房兩廳兩衛的平面圖，標註每個房間的公分尺寸"></a>
+      </figure>
+      <div class="acts"><a class="go" href="images/floor-plan.png" download="new-home-3d-floor-plan.png">下載範例平面圖</a></div>
     </div>
   </section>
 
   <section id="process">
     <div class="container">
-      <h2>製作過程</h2>
-      <p>使用 Claude Opus 5.6，2026 年 12 月 25 日下午製作。下面是當時的對話和實際發生的事。</p>
-
-      <h3>1. 起點是一支影片</h3>
-      <blockquote>這個 YT 可以用 GPT 6.3 來搭建室內設計，Claude 可以嗎？</blockquote>
-      <p><a href="https://www.youtube.com/watch?v=bhfZ-GUJEI4" target="_blank" rel="noopener">影片</a>裡，OpenAI 員工把幾張屋況照和一張平面圖交給 GPT-6.3，請它做出像《模擬市民》一樣能走動、能換風格和家具的房子。影片說模型跑了幾個小時。Claude 看完影片的字幕和畫面，再查別人的實測，結論是做得到，但尺寸會有誤差。</p>
-
-      <h3>2. 決定要做什麼</h3>
-      <blockquote>我想測試，也想把這整個過程公開到 GitHub 上。</blockquote>
-      <p>因為要公開，所以不用真實住家，改用虛構的三房兩廳。功能對照影片：三種視角、五種風格、換家具、換掛畫、改顏色。另外加了買家具時用得到的功能：輸入公分尺寸、標出和牆的距離、提醒擋住通道。</p>
-
-      <h3>3. 把資料和程式分開</h3>
-      <p>格局寫在獨立的檔案，只有房間、牆、門窗和家具的座標。3D 程式讀這份資料蓋房子。換一間房子只要換這個檔案，這也是後來能做成 Skill 的原因。家具、地板、掛畫全部用程式畫，沒有使用外部模型或圖片。</p>
-
-      <h3>4. 實際走一遍，找到的問題</h3>
-      <ul>
-        <li><b>走不進廚房。</b>單人椅離餐椅太近，只剩 24 公分。因此加上通道檢查，家具擋路時會直接提醒。</li>
-        <li><b>牆上有細小的透光接縫。</b>牆是一段一段拼的，改成稍微重疊。</li>
-        <li><b>掛好畫卻看到窗外。</b>切換視角時，人物方向被重設了。</li>
-        <li><b>手機上房子被切掉。</b>直式畫面改成把房子轉向再縮小。</li>
-      </ul>
-
-      <h3>5. 做成大家都能用</h3>
-      <blockquote>所以到最後，可以讓大家下載 prompt 或是 skills 回去，然後輸入圖，開始用各種選項來設計？</blockquote>
-      <p>於是把讀圖步驟、尺寸規則和常見錯誤寫成 Skill，再附兩支小工具：一支檢查格局資料，一支把網頁合成單一檔案。用另一個 15 坪兩房格局試跑時，檢查工具抓到餐桌擋住浴室門。</p>
-      <p>從提出「我想測試」到示範版能操作，約 15 分鐘。</p>
+      <h2>怎麼做的</h2>
+      <p>2026 年 12 月 25 日用 Claude Opus 5.6 製作，從一句「我想測試」到示範版能操作，約 15 分鐘。格局寫成一份座標資料，3D 程式照著蓋房子，所以換一間房子只要換資料。家具、地板和掛畫都是程式畫的。</p>
     </div>
   </section>
 
   <section id="limits">
     <div class="container">
-      <h2>限制</h2>
+      <h2>限制與授權</h2>
       <ul>
-        <li><b>還沒用真實建商平面圖試過。</b>兩個測試格局都是直接寫成座標，讀圖的準確度還不知道，所以 Skill 會先請你核對尺寸。</li>
-        <li><b>不是施工圖。</b>適合看格局、動線和配色。訂家具或系統櫃前要現場丈量，拆牆、水電和結構要找專業人員。</li>
-        <li><b>畫面不是照片。</b>家具是示意造型，不是特定品牌的商品。</li>
-        <li><b>只支援水平和垂直的牆。</b>斜牆、挑高和樓中樓還不行。</li>
-        <li><b>版本存在你的瀏覽器。</b>清除瀏覽資料會不見，重要的版本請用「複製目前配置」另外存。</li>
+        <li>適合看格局、動線和配色，不是施工圖。訂家具前要現場丈量。</li>
+        <li>不支援斜牆、挑高和樓中樓。</li>
+        <li>版本存在你的瀏覽器，清除瀏覽資料會不見。</li>
+        <li>平面圖是個人資料，分享前請拿掉建案名稱、門牌和戶別。</li>
+        <li>個人和非商業用途免費，商業用途請先<a href="mailto:support@myopen.app">聯絡我們</a>。授權是 <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>。</li>
       </ul>
-      <p>平面圖和住址是個人資料。公開分享前，記得拿掉建案名稱、門牌和戶別。</p>
     </div>
   </section>
   </main>
