@@ -1,5 +1,5 @@
 // 從目前的檔案產生成品：node scripts/build.mjs
-//   dist/new-home-3d.zip  可上傳到 Claude 的 Skill
+//   dist/new-home-3d_v<版本>_b<build>.zip  可上傳到 Claude 的 Skill
 //   dist/site/            網站檔案，發布時整包放到 myopen/new-home-3d/
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,10 +23,11 @@ for (const f of walk(join(ROOT, 'plugin'))) {
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(site, 'downloads'), { recursive: true });
-run('zip', ['-qrX', join(dist, 'new-home-3d.zip'), 'new-home-3d'], { cwd: join(ROOT, SKILL, '..') });
+const zip = `new-home-3d_v${v}_b${b}.zip`; // 只有檔名帶版本，裡面的資料夾要和 Skill 同名
+run('zip', ['-qrX', join(dist, zip), 'new-home-3d'], { cwd: join(ROOT, SKILL, '..') });
 
 for (const f of ['process.html', 'process.css', 'images']) cpSync(join(ROOT, 'site', f), join(site, f), { recursive: true });
-cpSync(join(dist, 'new-home-3d.zip'), join(site, 'downloads/new-home-3d.zip'));
+cpSync(join(dist, zip), join(site, 'downloads/new-home-3d.zip')); // 網站和 GitHub Release 用固定檔名，連結才不會每版失效
 
 // demo 和外掛是同一份程式，只差三處：Three.js 改由自己的網站提供、存檔位置獨立、檔案網址帶版號
 cpSync(join(ROOT, SKILL, 'app'), demo, { recursive: true });
@@ -41,4 +42,4 @@ edit('index.html', [/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\//, 
 edit('app.js', [/'home3d-' \+ k/g, "'home3d-demo-v1-' + k"], [/from '(\.\/(?:plan|catalog|furniture)\.js)'/g, `from '$1${q}'`]);
 edit('furniture.js', [/from '(\.\/catalog\.js)'/, `from '$1${q}'`]);
 edit('plan.js', [/from '(\.\/scenes\/[\w.-]+\.js)'/, `from '$1${q}'`]);
-console.log(`\n已產生 v${v} (b${b})：dist/new-home-3d.zip、dist/site/`);
+console.log(`\n已產生 v${v} (b${b})：dist/${zip}、dist/site/`);

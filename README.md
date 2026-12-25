@@ -28,7 +28,7 @@ dist/                        打包結果，不進 git
 ```
 node scripts/serve.mjs                          # 開 http://localhost:8000/，不快取，重新整理就是最新的
 node plugin/skills/new-home-3d/check.mjs        # 檢查格局
-node scripts/build.mjs                          # 產生 dist/
+node scripts/build.mjs                          # 產生 dist/，Skill zip 檔名帶版本和 build
 ```
 
 ## 進版與發布

@@ -25,7 +25,7 @@ git('worktree', 'add', '--detach', src, tag);
 try {
   if (`v${readVersion(src)}_b${readBuild(src)}` !== tag) fail(`${tag} 裡的版本是 v${readVersion(src)}_b${readBuild(src)}`);
   show('node', ['scripts/build.mjs'], { cwd: src });
-  const zip = join(src, 'dist/new-home-3d.zip');
+  const zip = join(src, 'dist/site/downloads/new-home-3d.zip');
 
   if (!dry) web('pull', '--ff-only', 'origin', 'main');
   rmSync(join(site, 'new-home-3d'), { recursive: true, force: true });
