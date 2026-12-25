@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+New Home 3D
+Required Notice: Copyright 2026 MyOpen Apps (https://www.myopen.app)
+License: https://polyformproject.org/licenses/noncommercial/1.0.0
+Three.js (MIT): Copyright 2010-2025 Three.js Authors
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Home 3D</title>
+<meta name="claude:search" content="Interactive 3D interior design studio for a sample three-bedroom apartment, in Traditional Chinese. Walk through the rooms in first or third person like The Sims, switch between five decorating styles, move and resize furniture in centimetres, hang artwork, and change wall colours and floors. Also called a floor plan to 3D walkthrough or home redesign tool.">
+<meta name="description" content="把平面圖變成可以走進去的 3D 新家：換風格、搬家具、掛畫、改牆色，也能輸入真實家具尺寸看放不放得下。用 Claude 製作，公開原始碼。">
+<script>try{var t=localStorage.getItem('myopen-theme');if((t==='light'||t==='dark')&&!document.documentElement.dataset.theme)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="studio.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<main id="view">
+  <canvas id="c" aria-label="3D 房屋畫面"></canvas>
+  <div id="tags" aria-hidden="true"></div>
+  <p id="load">正在蓋房子…</p>
+  <header class="bar">
+    <div class="title"><h1>New Home 3D</h1><a href="https://www.myopen.app/new-home-3d/process">怎麼做的</a> <small>v1.1.1</small></div>
+    <div class="seg" role="group" aria-label="視角"><button data-mode="plan">平面</button><button data-mode="third">跟著走</button><button data-mode="first">第一人稱</button></div>
+    <div class="tools"><button id="undo">復原</button><button id="redo">重做</button><button id="save">儲存</button></div>
+  </header>
+  <div class="side"><button id="top">俯視</button><button id="dims" aria-pressed="true">尺寸</button></div>
+  <canvas id="mini" width="240" height="210" aria-hidden="true"></canvas>
+  <div id="joy" aria-hidden="true"><i></i></div>
+  <p class="help walkhelp">拖曳轉頭，點地板走過去，或用 W A S D</p>
+  <p class="help planhelp">點家具選取，再拖曳移動。拖空白處旋轉，滾輪縮放</p>
+  <footer class="dock">
+    <div id="styles" role="group" aria-label="風格"></div>
+    <label class="clock"><span>時間 <b id="clock">14:00</b></span><input id="time" type="range" min="7" max="21" step="0.5" value="14"></label>
+  </footer>
+  <button id="fold">編輯</button>
+  <p id="toast" role="status"></p>
+</main>
+<aside>
+  <div class="where"><select id="room" aria-label="空間"></select><span id="area"></span></div>
+  <p id="warn" role="status" hidden></p>
+  <nav role="tablist"><button role="tab" data-tab="items">房內</button><button role="tab" data-tab="add">家具</button><button role="tab" data-tab="art">掛畫</button><button role="tab" data-tab="color">配色</button></nav>
+  <div id="pane"></div>
+</aside>
+<dialog id="saves" aria-labelledby="st">
+  <header><h2 id="st">儲存的版本</h2><button id="close">關閉</button></header>
+  <form id="saveform"><input id="name" aria-label="版本名稱" maxlength="40"><button>存成新版本</button></form>
+  <ul id="savelist" class="list"></ul>
+  <p>版本只存在這台裝置的瀏覽器。要換裝置或傳給家人，請複製配置再到另一邊貼上。</p>
+  <textarea id="layout" rows="3" aria-label="配置文字" placeholder="在這裡貼上配置"></textarea>
+  <div class="row"><button id="copy">複製目前配置</button><button id="paste">套用貼上的配置</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

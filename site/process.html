@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Home 3D：用 Claude 把平面圖變成 3D 新家</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('myopen-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="description" content="完整公開製作過程：從一支 GPT 示範影片開始，用 Claude 做出可以走進去、換風格、搬家具的 3D 新家，並整理成任何人都能下載的 Skill 和提示詞。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/common.css">
+  <link rel="stylesheet" href="../assets/product.css">
+  <link rel="stylesheet" href="process.css">
+</head>
+
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="../index.zh-hant.html" class="nav-logo">myopen.app</a>
+      <ul class="nav-links">
+        <li><a href="#make">自己做</a></li>
+        <li><a href="#process">製作過程</a></li>
+        <li><a href="#limits">限制</a></li>
+        <li>
+          <button class="theme-toggle" data-theme-toggle aria-label="切換主題" title="切換主題">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+  <section id="hero">
+    <div class="container">
+      <p class="hero-eyebrow">New Home 3D</p>
+      <h1>用 Claude 把平面圖變成 3D 新家</h1>
+      <p class="hero-sub">走進還沒裝潢的房子，換風格、搬家具、改牆色。這裡公開成品、原始碼和完整製作過程，也可以下載回去做自己的家。</p>
+      <div class="acts">
+        <a class="go main" href="demo/">打開示範</a>
+        <a class="go" href="downloads/new-home-3d.zip" download>下載 Skill</a>
+        <a class="go" href="https://github.com/ry2050/myopen/tree/5738b04/myhome3d" target="_blank" rel="noopener">原始碼</a>
+      </div>
+      <figure>
+        <img class="lead-shot" src="images/plan.jpg" width="1440" height="810" alt="三房兩廳的 3D 平面視角，右側是家具清單，下方可以切換風格">
+        <figcaption>示範格局是虛構的三房兩廳，不是任何真實建案。</figcaption>
+      </figure>
+      <div class="pics">
+        <figure><img class="lead-shot" src="images/walk.jpg" width="1440" height="810" loading="lazy" alt="濃彩風格客廳，人物站在地毯旁"><figcaption>跟著人物走，感受家具大小</figcaption></figure>
+        <figure><img class="lead-shot" src="images/first.jpg" width="1440" height="810" loading="lazy" alt="原木風格客廳的第一人稱視角"><figcaption>第一人稱，下午兩點的光線</figcaption></figure>
+        <figure><img class="lead-shot" src="images/night.jpg" width="1440" height="810" loading="lazy" alt="主臥晚上開著床頭燈"><figcaption>把時間拉到晚上七點</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="make">
+    <div class="container">
+      <h2>做一個自己的家</h2>
+      <h3>方法一：安裝 Skill（建議）</h3>
+      <p>3D 程式已經寫好，Claude 只需要讀懂你的平面圖，所以比從零開始穩定。</p>
+      <ol>
+        <li>下載 <a href="downloads/new-home-3d.zip" download>new-home-3d.zip</a>，不用解壓縮。</li>
+        <li>在 Claude 的設定裡打開「程式碼執行與檔案建立」，再把 zip 上傳成自訂 Skill。免費方案也支援；公司帳號可能要請管理員開放。步驟以 <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude 說明中心</a>為準。</li>
+        <li>上傳平面圖，說「用這張平面圖做 3D 新家」。最好用有尺寸標註的圖。</li>
+        <li>Claude 會先列出每個房間的尺寸請你核對，確認後產生網頁。</li>
+      </ol>
+      <p>個人和非商業用途可以免費使用。商業用途，例如替客戶做設計，請先<a href="mailto:support@myopen.app">聯絡我們</a>。授權是 <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>。</p>
+      <p>之後換風格、搬家具、改尺寸都在網頁上自己操作，不用再問 Claude。</p>
+      <h3>方法二：複製提示詞</h3>
+      <p>不想安裝就把這段和平面圖一起貼給 AI。每次都會從零寫程式，所以時間較長，結果也會不一樣。這段提示詞是從製作經驗整理的，還沒有單獨試跑過。</p>
+      <pre id="prompt">請把我上傳的室內平面圖做成一個可以走進去的 3D 網頁，用單一 HTML 檔和 Three.js 完成。
+
+先做這件事，等我確認再開始寫程式：
+1. 用表格列出每個房間的寬 × 深（公尺）、門窗在哪一側。標明哪些是圖上寫的、哪些是你推估的。
+2. 圖上標註互相矛盾的地方列出來問我，不要自己默默選一個。
+
+我確認後，請做出：
+- 三種視角：平面（從上方看，可旋轉縮放）、跟著走（第三人稱，像模擬市民）、第一人稱。
+- 走動時不能穿牆，也不能穿過家具。點地板可以走過去，也能用 W A S D。手機要能用觸控操作。
+- 五種風格可以一鍵切換：原木、極簡、濃彩、中古、在家工作。家具顏色、地板、牆色和掛畫跟著換。
+- 點選家具後可以拖曳、旋轉、移除，並用公分輸入寬、深、高。圖上標出它和四周的距離；卡到牆或重疊時要提醒。
+- 可以加家具、換掛畫（包括上傳我自己的圖）、改每個房間的牆色和地板。
+- 早上到晚上的光線可以調整。
+- 復原、重做，以及把版本存在瀏覽器。
+
+做完請自己檢查：
+- 俯視圖和原圖的方位一致，沒有左右相反。
+- 從大門走得到每個房間。
+- 沒有家具卡在牆裡或擋住門。
+最後告訴我哪些尺寸是推估的。</pre>
+      <button class="go" id="copy" type="button">複製提示詞</button>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="container">
+      <h2>製作過程</h2>
+      <p>使用 Claude Opus 5.6，2026 年 12 月 25 日下午製作。下面是當時的對話和實際發生的事。</p>
+
+      <h3>1. 起點是一支影片</h3>
+      <blockquote>這個 YT 可以用 GPT 6.3 來搭建室內設計，Claude 可以嗎？</blockquote>
+      <p><a href="https://www.youtube.com/watch?v=bhfZ-GUJEI4" target="_blank" rel="noopener">影片</a>裡，OpenAI 員工把幾張屋況照和一張平面圖交給 GPT-6.3，請它做出像《模擬市民》一樣能走動、能換風格和家具的房子。影片說模型跑了幾個小時。Claude 看完影片的字幕和畫面，再查別人的實測，結論是做得到，但尺寸會有誤差。</p>
+
+      <h3>2. 決定要做什麼</h3>
+      <blockquote>我想測試，也想把這整個過程公開到 GitHub 上。</blockquote>
+      <p>因為要公開，所以不用真實住家，改用虛構的三房兩廳。功能對照影片：三種視角、五種風格、換家具、換掛畫、改顏色。另外加了買家具時用得到的功能：輸入公分尺寸、標出和牆的距離、提醒擋住通道。</p>
+
+      <h3>3. 把資料和程式分開</h3>
+      <p>格局寫在獨立的檔案，只有房間、牆、門窗和家具的座標。3D 程式讀這份資料蓋房子。換一間房子只要換這個檔案，這也是後來能做成 Skill 的原因。家具、地板、掛畫全部用程式畫，沒有使用外部模型或圖片。</p>
+
+      <h3>4. 實際走一遍，找到的問題</h3>
+      <ul>
+        <li><b>走不進廚房。</b>單人椅離餐椅太近，只剩 24 公分。因此加上通道檢查，家具擋路時會直接提醒。</li>
+        <li><b>牆上有細小的透光接縫。</b>牆是一段一段拼的，改成稍微重疊。</li>
+        <li><b>掛好畫卻看到窗外。</b>切換視角時，人物方向被重設了。</li>
+        <li><b>手機上房子被切掉。</b>直式畫面改成把房子轉向再縮小。</li>
+      </ul>
+
+      <h3>5. 做成大家都能用</h3>
+      <blockquote>所以到最後，可以讓大家下載 prompt 或是 skills 回去，然後輸入圖，開始用各種選項來設計？</blockquote>
+      <p>於是把讀圖步驟、尺寸規則和常見錯誤寫成 Skill，再附兩支小工具：一支檢查格局資料，一支把網頁合成單一檔案。用另一個 15 坪兩房格局試跑時，檢查工具抓到餐桌擋住浴室門。</p>
+      <p>從提出「我想測試」到示範版能操作，約 15 分鐘。</p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="container">
+      <h2>限制</h2>
+      <ul>
+        <li><b>還沒用真實建商平面圖試過。</b>兩個測試格局都是直接寫成座標，讀圖的準確度還不知道，所以 Skill 會先請你核對尺寸。</li>
+        <li><b>不是施工圖。</b>適合看格局、動線和配色。訂家具或系統櫃前要現場丈量，拆牆、水電和結構要找專業人員。</li>
+        <li><b>畫面不是照片。</b>家具是示意造型，不是特定品牌的商品。</li>
+        <li><b>只支援水平和垂直的牆。</b>斜牆、挑高和樓中樓還不行。</li>
+        <li><b>版本存在你的瀏覽器。</b>清除瀏覽資料會不見，重要的版本請用「複製目前配置」另外存。</li>
+      </ul>
+      <p>平面圖和住址是個人資料。公開分享前，記得拿掉建案名稱、門牌和戶別。</p>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <p class="footer-logo">MyOpen.app</p>
+          <p class="footer-tagline">Code To 2050, and beyond!</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="../index.html" hreflang="en" lang="en">English</a></li>
+          <li><a href="https://www.youtube.com/@CodeTo2050" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="mailto:support@myopen.app">聯絡我們</a></li>
+        </ul>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyOpen Apps</p>
+    </div>
+  </footer>
+
+  <script src="../assets/theme.js"></script>
+  <script>
+    document.getElementById('copy').addEventListener('click', async function () {
+      var p = document.getElementById('prompt');
+      try { await navigator.clipboard.writeText(p.textContent); this.textContent = '已複製'; }
+      catch (e) { getSelection().selectAllChildren(p); this.textContent = '已選取，請按複製'; }
+      setTimeout(() => { this.textContent = '複製提示詞'; }, 2500);
+    });
+  </script>
+</body>
+
+</html>
