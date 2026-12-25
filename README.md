@@ -4,6 +4,7 @@
 
 - 打開示範：https://www.myopen.app/myhome3d/demo/
 - 製作過程與 Skill 下載：https://www.myopen.app/myhome3d/process
+- 範例平面圖：[site/images/floor-plan.png](site/images/floor-plan.png)，和示範同一個格局，可以直接拿來試 Skill
 
 ## 目錄
 
@@ -28,6 +29,7 @@ dist/                        打包結果，不進 git
 ```
 node scripts/serve.mjs                          # 開 http://localhost:8000/，不快取，重新整理就是最新的
 node plugin/skills/new-home-3d/check.mjs        # 檢查格局
+node scripts/floor-plan.mjs                     # 改過示範格局後，重畫範例平面圖（需要 Chrome）
 node scripts/build.mjs                          # 產生 dist/，Skill zip 檔名帶版本和 build
 ```
 
