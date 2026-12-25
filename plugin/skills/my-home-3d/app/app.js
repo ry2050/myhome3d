@@ -178,9 +178,11 @@ function applyAll() {
 }
 function applyColors() { for (const r of rooms) { wallMat.get(r.id).color.set(state.walls[r.id] || STYLES[state.style].wall); const m = floorMesh.get(r.id).material; m.map = floorTexture(state.floors[r.id], state.floors[r.id] === 'tile' ? STYLES[state.style].tile : state.floors[r.id] === 'deck' ? '#a48a6b' : ''); m.roughness = r.floor === 'tile' ? 0.4 : 0.6; m.needsUpdate = true; } draw(); }
 const snap = () => JSON.stringify(state);
-function commit(fn, light) { undo.push(snap()); if (undo.length > 60) undo.shift(); redo.length = 0; fn(); if (light) light(); else applyAll(); store.set('draft', state); ui(); }
+// 復原最多記 60 步
+const remember = (json) => { undo.push(json); if (undo.length > 60) undo.shift(); redo.length = 0; };
+function commit(fn, light) { remember(snap()); fn(); if (light) light(); else applyAll(); store.set('draft', state); ui(); }
 function restore(json) { state = JSON.parse(json); nextId = Math.max(0, ...state.items.map((i) => i.id)) + 1; if (!state.items.some((i) => i.id === selected)) selected = null; applyAll(); store.set('draft', state); ui(); }
-const replaceState = (json) => { undo.push(snap()); if (undo.length > 60) undo.shift(); redo.length = 0; restore(json); };
+const replaceState = (json) => { remember(snap()); restore(json); };
 const back = () => { if (undo.length) { redo.push(snap()); restore(undo.pop()); } }, fwd = () => { if (redo.length) { undo.push(snap()); restore(redo.pop()); } };
 const item = (id) => state.items.find((i) => i.id === id);
 const boxOf = (it) => { const s = sizeOf(it), c = Math.abs(Math.cos(it.r * R)), n = Math.abs(Math.sin(it.r * R)), w = (s.w * c + s.d * n) / 2, d = (s.w * n + s.d * c) / 2; return { x0: it.x - w, x1: it.x + w, z0: it.z - d, z1: it.z + d }; };
@@ -381,7 +383,7 @@ cv.addEventListener('pointermove', (e) => {
 function hug(it) { if (!bulky(it)) return; const b = boxOf(it); for (const s of solids) { if (b.z0 < s.z1 && b.z1 > s.z0 && s.z1 - s.z0 > 0.3) { if (Math.abs(b.x0 - s.x1) < 0.12) { it.x += s.x1 + 0.01 - b.x0; break; } if (Math.abs(b.x1 - s.x0) < 0.12) { it.x += s.x0 - 0.01 - b.x1; break; } } } for (const s of solids) { if (b.x0 < s.x1 && b.x1 > s.x0 && s.x1 - s.x0 > 0.3) { if (Math.abs(b.z0 - s.z1) < 0.12) { it.z += s.z1 + 0.01 - b.z0; break; } if (Math.abs(b.z1 - s.z0) < 0.12) { it.z += s.z0 - 0.01 - b.z1; break; } } } }
 function up(e) {
   ptr.delete(e.pointerId); const d = drag; drag = null; if (!d) return;
-  if (d.item && d.moved) { undo.push(d.before); redo.length = 0; grid = null; paintAO(); store.set('draft', state); setTime(hour); ui(); return; }
+  if (d.item && d.moved) { remember(d.before); grid = null; paintAO(); store.set('draft', state); setTime(hour); ui(); return; }
   if (d.moved || e.type === 'pointercancel') return; const h = d.hit;
   const t = tool(); if (d.item && t === 'move') return; // 按下時已經選取
   if (t === 'measure') { if (h) measureTo(h.p); return; }
