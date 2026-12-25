@@ -53,7 +53,7 @@ const shadows = () => { renderer.shadowMap.needsUpdate = true; draw(); };
 addEventListener('studio-redraw', draw);
 
 /* ── 牆、門、窗 ─────────────────────────── */
-const solids = [], lintels = []; // 擋人的牆 {x0,x1,z0,z1}，和開口上方的牆（多了開口高度 top）
+const solids = [], lintels = [], leaves = []; // 擋人的牆 {x0,x1,z0,z1}，和開口上方的牆；leaves 是打開的門板 [x, z, 方向 x, 方向 z, 長度]
 const wallMeshes = [];
 const wallMat = new Map(), trim = mat('#fdfcf9', 0.6), capM = mat('#8f877b', 0.9), frame = mat('#4a4d4d', 0.45), leafM = mat('#e9e2d5', 0.55), entryM = mat('#6d4c33', 0.5);
 for (const r of rooms) wallMat.set(r.id, new THREE.MeshStandardMaterial({ roughness: 0.93 }));
@@ -86,7 +86,8 @@ for (const wl of walls) {
     span(s0, s1, 0, o.sill, gFull); span(s0, s1, top, WALL_H, gFull); span(s0, s1, 0, Math.min(CUT, o.sill), gLow, true);
     if (o.type === 'window' || o.type === 'entry') solid(s0, s1);
     if (o.type === 'slide') solid(s0, s0 + o.w / 2);
-    if (o.sill === 0 && top < WALL_H) { solid(s0, s1); lintels.push({ ...solids.pop(), top, door: o.w < 1.2 }); }
+    if (o.sill === 0 && top < WALL_H) { solid(s0, s1); lintels.push(solids.pop()); }
+    if (o.type === 'door') { const a = (o.flip ? -86 : 86) * R - (horiz ? 0 : Math.PI / 2), h = start + s0 + 0.05; leaves.push([horiz ? h : fixed, horiz ? fixed : h, Math.cos(a), -Math.sin(a), o.w - 0.1]); }
     for (const [g, H] of [[gFull, top], [gLow, Math.min(CUT, top)]]) {
       const box = (w, h, d, m, x, y, z, parent) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y + h / 2, z); q.castShadow = m !== glass; q.receiveShadow = true; parent.add(q); return q; };
       const h = H - o.sill; if (h <= 0.02) continue;
@@ -225,7 +226,7 @@ let tall = clamp(+store.get('height', 170) || 170, 80, 210) / 100; const eye = (
 const { group: person, pose, limbs } = makePerson(); scene.add(person);
 const dest = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.16, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0F766E', toneMapped: false })); dest.visible = false; scene.add(dest);
 const inBox = (x, z, r) => solids.some((s) => { const dx = x - clamp(x, s.x0, s.x1), dz = z - clamp(z, s.z0, s.z1); return dx * dx + dz * dz < r * r; });
-const inItem = (x, z, r, tallOnly) => state.items.some((it) => { if (!bulky(it) || (tallOnly && it.type !== 'hob' && sizeOf(it).h < 1.3)) return false; const s = sizeOf(it), c = Math.cos(it.r * R), n = Math.sin(it.r * R), dx = x - it.x, dz = z - it.z, lx = dx * c - dz * n, lz = dx * n + dz * c, qx = lx - clamp(lx, -s.w / 2, s.w / 2), qz = lz - clamp(lz, -s.d / 2, s.d / 2); return qx * qx + qz * qz < r * r; });
+const inItem = (x, z, r, minH = 0) => state.items.some((it) => { if (!(bulky(it) || (minH && it.type === 'curtain')) || (minH && it.type !== 'hob' && sizeOf(it).h < minH)) return false; const s = sizeOf(it), c = Math.cos(it.r * R), n = Math.sin(it.r * R), dx = x - it.x, dz = z - it.z, lx = dx * c - dz * n, lz = dx * n + dz * c, qx = lx - clamp(lx, -s.w / 2, s.w / 2), qz = lz - clamp(lz, -s.d / 2, s.d / 2); return qx * qx + qz * qz < r * r; });
 const blocked = (x, z, r = 0.19) => !roomAt(x, z) || inBox(x, z, r) || inItem(x, z, r);
 let grid = null; const GS = 0.1, GW = Math.ceil((B.x1 - B.x0) / GS), GH = Math.ceil((B.z1 - B.z0) / GS);
 const cellXZ = (i) => [B.x0 + (i % GW + 0.5) * GS, B.z0 + (Math.floor(i / GW) + 0.5) * GS], cellOf = (x, z) => clamp(Math.floor((z - B.z0) / GS), 0, GH - 1) * GW + clamp(Math.floor((x - B.x0) / GS), 0, GW - 1);
@@ -259,11 +260,13 @@ function gotoRoom(id) { room = id; const r = roomById(id); if (mode === 'plan') 
 const CAM_D = 3.4, cutPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 1e6), cutPlanes = [cutPlane];
 let camD = 9;
 const camY = () => clamp(eye() + 0.4 - Math.sin(me.pitch) * CAM_D, 0.4, WALL_H - 0.12);
+// 從人物往鏡頭找第一個擋住的東西。看中間和左右兩側共五條線，低頭時鏡頭比較近，所以距離要乘上 cos(pitch)
 function camRoom() {
-  const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), h = camY();
-  const lintel = (x, z, d) => lintels.some((l) => x > l.x0 - 0.05 && x < l.x1 + 0.05 && z > l.z0 - 0.05 && z < l.z1 + 0.05 && (l.door || tall + (h - tall) * d / CAM_D > l.top - 0.15)); // 剛走進門時，整面牆都切掉才看得到房間
-  const ok = (d) => { const x = me.x - dx * d, z = me.z - dz * d; return !inBox(x, z, 0.1) && !lintel(x, z, d) && !inItem(x, z, 0.1, true) && roomAt(x, z); };
-  let a = 0.15, b = a; while (b < CAM_D && ok(b)) { a = b; b += 0.05; } if (b >= CAM_D) return CAM_D;
+  const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), h = camY(), far = CAM_D * Math.cos(me.pitch) + 0.15;
+  const lintel = (x, z) => lintels.some((l) => x > l.x0 - 0.05 && x < l.x1 + 0.05 && z > l.z0 - 0.05 && z < l.z1 + 0.05); // 人和鏡頭隔著門或開口時，整面牆都切掉
+  const leaf = (x, z) => leaves.some(([a, b, u, v, l]) => { const t = clamp((x - a) * u + (z - b) * v, 0, l); return Math.hypot(x - a - u * t, z - b - v * t) < 0.06; });
+  const ok = (d) => { const line = tall * 0.5 + (h - tall * 0.5) * d / far; return [0, -0.8, -0.4, 0.4, 0.8].every((k) => { const w = k * Math.min(1, d / 1.6), x = me.x - dx * d + dz * w, z = me.z - dz * d - dx * w; return !inBox(x, z, k ? 0.02 : 0.1) && !lintel(x, z) && !leaf(x, z) && !inItem(x, z, k ? 0.02 : 0.1, Math.min(1.3, line)) && (k || roomAt(x, z)); }); };
+  let a = 0.15, b = a; while (b < far && ok(b)) { a = b; b += 0.05; } if (b >= far) return CAM_D;
   for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a;
 }
 const cuttable = (o) => { if (o !== ceil) for (const m of [o.material].flat()) if (m && m.clippingPlanes !== cutPlanes) { m.clippingPlanes = cutPlanes; m.needsUpdate = true; } };

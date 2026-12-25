@@ -142,6 +142,7 @@ export function makePerson({ skin = '#d9a486', top = '#1b6b63', pants = '#3b424c
       const w = Math.sin(p) * amp; B('arm' + n).rotation.set(0.36 * w + 0.03, 0, s * -0.045); B('fore' + n).rotation.x = -(0.16 + 0.16 * amp + 0.14 * Math.max(0, -w));
     }
     const t = Math.sin(phase) * amp, h = B('hips'); h.position.y = 0.95 - (0.9 + low); h.rotation.set(0, 0.07 * t, 0.02 * Math.cos(phase) * amp); B('spine').rotation.set(0.035 * amp, -0.15 * t, -0.025 * Math.cos(phase) * amp); B('head').rotation.set(-0.03 * amp, 0.075 * t, 0);
+    group.updateMatrixWorld(true); skeleton.update(); // 不靠 three.js 自動更新，它會慢一格，調完身高人會停在舊的大小
   }
   pose(0, 0); return { group, pose, limbs: [[B('thighL'), 1], [B('thighR'), -1], [B('armL'), -1], [B('armR'), 1]] };
 }
