@@ -477,7 +477,7 @@ $('dims').onclick = (e) => { showDims = !showDims; e.currentTarget.setAttribute(
 $('top').onclick = () => { if (mode !== 'plan') setMode('plan'); const flat = orbit.pitch > 1.5; Object.assign(orbit, flat ? { yaw: homeYaw(), pitch: 0.98 } : { yaw: portrait() ? Math.PI / 2 : 0, pitch: 1.565 }, { x: C.x, z: C.z, dist: fitDist() }); draw(); };
 $('fold').onclick = () => { document.body.classList.toggle('closed'); resize(); };
 document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode))); document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; ui(); }));
-$('styles').onclick = (e) => { const b = e.target.closest('[data-style]'); if (!b) return; const uploads = state.items.filter((i) => i.img); commit(() => { state = styleState(b.dataset.style); selected = null; for (const u of uploads) state.items.push({ ...u, id: nextId++ }); }); say(`換成${STYLES[state.style].name}風格，按復原可以回到剛才的版本`); };
+$('styles').onclick = (e) => { const b = e.target.closest('[data-style]'); if (!b) return; const uploads = state.items.filter((i) => i.img); commit(() => { state = styleState(b.dataset.style); selected = null; for (const u of uploads) state.items.push({ ...u, id: nextId++ }); }); say(`換成${STYLES[state.style].name}風格，按復原可以回到剛才的配置`); };
 const tint = (c) => one(selected, (it) => { it.color = c; }), paint = (c) => commit(() => { state.walls[room] = c; }, applyColors);
 $('pane').onclick = $('held').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, it = item(selected);
@@ -492,20 +492,20 @@ $('pane').onchange = (e) => {
   const t = e.target; if (t.dataset.dim && selected) { const v = clamp((+t.value || 0) / 100, 0.1, 6); one(selected, (it) => { it[t.dataset.dim] = v; }); } if (t.dataset.custom === 'tint') tint(t.value); if (t.dataset.custom === 'paint') paint(t.value);
   if (t.id === 'upload' && t.files[0]) { const im = new Image(), url = URL.createObjectURL(t.files[0]); im.onerror = () => say('這個檔案打不開，請換一張圖片'); im.onload = () => { const k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); const img = c.toDataURL('image/jpeg', 0.82), ratio = c.width / c.height, it = item(selected), size = ratio > 1 ? { w: 0.9, h: +(0.9 / ratio).toFixed(2) } : { h: 0.9, w: +(0.9 * ratio).toFixed(2) }; if (it && it.type === 'art') one(it.id, (q) => Object.assign(q, { img }, size)); else addItem('art', { img, ...size }); }; im.src = url; }
 };
-/* 儲存的版本與匯出 */
+/* 存檔與匯出 */
 const box = $('saves');
 const saves = () => store.get('saves', []);
 let savesBefore = null; // 刪除或覆蓋前的清單，讓面板裡的「復原」用
 function listSaves(msg = '', before = null) {
   savesBefore = before; $('savemsg').hidden = !msg; $('savemsg').firstElementChild.textContent = msg; $('saveundo').hidden = !before;
   const when = (t) => { const d = new Date(t); return `，${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  $('savelist').innerHTML = saves().map((s, i) => { const n = esc(s.name); return `<li><div class="ver"><b title="${n}">${n}</b><small>${esc((STYLES[s.state.style] || {}).name || '')}，${s.state.items.length} 件${s.at ? when(s.at) : ''}</small></div><button data-load="${i}" aria-label="載入${n}">載入</button><button data-over="${i}" aria-label="用目前配置覆蓋${n}">覆蓋</button><button class="x" data-drop="${i}" aria-label="刪除${n}">×</button></li>`; }).join('') || '<li class="none">還沒有版本。取個名字，按「存成新版本」。</li>';
+  $('savelist').innerHTML = saves().map((s, i) => { const n = esc(s.name); return `<li><div class="ver"><b title="${n}">${n}</b><small>${esc((STYLES[s.state.style] || {}).name || '')}，${s.state.items.length} 件${s.at ? when(s.at) : ''}</small></div><button data-load="${i}" aria-label="載入${n}">載入</button><button data-over="${i}" aria-label="用目前配置覆蓋${n}">覆蓋</button><button class="x" data-drop="${i}" aria-label="刪除${n}">×</button></li>`; }).join('') || '<li class="none">還沒有存檔。取個名字，按「新增存檔」。</li>';
 }
 // 名稱重複時加上 (2)、(3)
 function freeName(name) { const used = new Set(saves().map((s) => s.name)); let n = name; for (let i = 2; used.has(n); i++) n = `${name} (${i})`; return n; }
 const suggest = () => { $('name').value = freeName(`${STYLES[state.style].name} ${new Date().getMonth() + 1}/${new Date().getDate()}`); };
 const version = (name) => ({ name, at: Date.now(), state: JSON.parse(snap()) });
-const FULL = '瀏覽器空間不足，沒有存成功。請刪除舊版本，或改用「複製目前配置」';
+const FULL = '瀏覽器空間不足，沒有存成功。請刪除舊存檔，或改用「複製目前配置」';
 $('save').onclick = () => { listSaves(); suggest(); $('layout').value = ''; box.showModal(); };
 $('saveform').onsubmit = (e) => { e.preventDefault(); const name = freeName($('name').value.trim() || '未命名'); if (store.set('saves', [version(name), ...saves()])) { listSaves(`已存成「${name}」`); suggest(); } else listSaves(FULL); };
 $('savelist').onclick = (e) => {
