@@ -213,6 +213,8 @@ function mark() {
 /* ── 相機與人物 ──────────────────────────── */
 const orbit = { yaw: 0.42, pitch: 0.98, dist: C.size * 1.55, x: C.x, z: C.z + 0.4 };
 const me = { x: START.x, z: START.z, face: Math.PI, yaw: Math.PI, pitch: -0.12, walk: 0, path: [], moving: false };
+// 身高（公尺）：人物原始模型含頭髮 1.75，眼睛約在身高的 94%
+let tall = clamp(+store.get('height', 170) || 170, 80, 210) / 100; const eye = () => Math.min(tall * 0.94, WALL_H - 0.12);
 const person = new THREE.Group(), limbs = [];
 {
   const skin = mat('#d9a57e', 0.7), top = mat('#0F766E', 0.85), pants = mat('#36404a', 0.9), hair = mat('#2b1f1a', 0.8), shoe = mat('#f0ebe2', 0.6);
@@ -252,10 +254,10 @@ function camera() {
   if (mode === 'plan') { const { yaw, pitch, dist, x, z } = orbit; cam.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(x, 0, z); }
   else {
     const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), cp = Math.cos(me.pitch), sp = Math.sin(me.pitch);
-    if (mode === 'first') { cam.position.set(me.x, 1.6, me.z); cam.lookAt(me.x + dx * cp, 1.6 + sp, me.z + dz * cp); }
-    else { let d = 0.15; while (d < 2.5 && !inBox(me.x - dx * d, me.z - dz * d, 0.14) && roomAt(me.x - dx * d, me.z - dz * d)) d += 0.05; cam.position.set(me.x - dx * d * cp, clamp(1.62 - sp * d + 0.12, 0.4, WALL_H - 0.12), me.z - dz * d * cp); cam.lookAt(me.x + dx * 0.9, 1.35 + sp * 0.9, me.z + dz * 0.9); person.visible = d > 0.75; }
+    if (mode === 'first') { const y = eye(); cam.position.set(me.x, y, me.z); cam.lookAt(me.x + dx * cp, y + sp, me.z + dz * cp); }
+    else { let d = 0.15; while (d < 2.5 && !inBox(me.x - dx * d, me.z - dz * d, 0.14) && roomAt(me.x - dx * d, me.z - dz * d)) d += 0.05; cam.position.set(me.x - dx * d * cp, clamp(eye() - sp * d + 0.14, 0.4, WALL_H - 0.12), me.z - dz * d * cp); cam.lookAt(me.x + dx * 0.9, eye() * 0.845 + sp * 0.9, me.z + dz * 0.9); person.visible = d > 0.75; }
   }
-  person.position.set(me.x, 0, me.z); person.rotation.y = me.face;
+  person.scale.setScalar(tall / 1.75); person.position.set(me.x, 0, me.z); person.rotation.y = me.face;
   const sw = me.moving ? Math.sin(me.walk * 7.2) * 0.55 : 0; for (const [l, s] of limbs) l.rotation.x = sw * s;
 }
 function setMode(m) {
@@ -397,6 +399,7 @@ $('total').textContent = `全室 ${sumM2(indoor).toFixed(1)} m²，約 ${(sumM2(
 $('room').onchange = (e) => { selected = null; mark(); gotoRoom(e.target.value); };
 $('time').value = hour; $('time').oninput = (e) => { setTime(+e.target.value); const h = Math.floor(hour); $('clock').textContent = `${h}:${hour % 1 ? '30' : '00'}`; };
 $('undo').onclick = back; $('redo').onclick = fwd;
+$('tall').value = $('tallv').textContent = Math.round(tall * 100); $('tall').oninput = (e) => { tall = +e.target.value / 100; $('tallv').textContent = e.target.value; store.set('height', +e.target.value); draw(); };
 $('dims').onclick = (e) => { showDims = !showDims; e.currentTarget.setAttribute('aria-pressed', showDims); draw(); };
 $('top').onclick = () => { if (mode !== 'plan') setMode('plan'); const flat = orbit.pitch > 1.5; Object.assign(orbit, flat ? { yaw: homeYaw(), pitch: 0.98 } : { yaw: portrait() ? Math.PI / 2 : 0, pitch: 1.565 }, { x: C.x, z: C.z, dist: fitDist() }); draw(); };
 $('fold').onclick = () => { document.body.classList.toggle('closed'); resize(); };
