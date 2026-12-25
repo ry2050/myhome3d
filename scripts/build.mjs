@@ -26,7 +26,7 @@ mkdirSync(join(site, 'downloads'), { recursive: true });
 const zip = `new-home-3d_v${v}_b${b}.zip`; // 只有檔名帶版本，裡面的資料夾要和 Skill 同名
 run('zip', ['-qrX', join(dist, zip), 'new-home-3d'], { cwd: join(ROOT, SKILL, '..') });
 
-for (const f of ['process.html', 'process.css', 'images']) cpSync(join(ROOT, 'site', f), join(site, f), { recursive: true });
+for (const f of ['README.md', 'process.html', 'process.css', 'images']) cpSync(join(ROOT, 'site', f), join(site, f), { recursive: true });
 cpSync(join(dist, zip), join(site, 'downloads/new-home-3d.zip')); // 網站和 GitHub Release 用固定檔名，連結才不會每版失效
 
 // demo 和外掛是同一份程式，只差三處：Three.js 改由自己的網站提供、存檔位置獨立、檔案網址帶版號
