@@ -1,4 +1,4 @@
-# New Home 3D
+# My Home 3D
 
 Turn a floor plan (photo, screenshot, PDF or sketch) into a 3D home you can walk through in the browser. Switch between five decorating styles, move and resize furniture in centimetres, hang pictures, and change wall colours and floors. The page interface is in Traditional Chinese.
 

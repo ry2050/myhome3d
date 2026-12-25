@@ -1,6 +1,6 @@
 {
-  "name": "myopen-new-home-3d",
-  "displayName": "New Home 3D",
+  "name": "myopen-my-home-3d",
+  "displayName": "My Home 3D",
   "version": "1.1.1",
   "description": "Turn a floor plan image into a 3D home you can walk through, furnish and restyle in the browser. 把平面圖變成可以走進去、換風格、搬家具的 3D 網頁。",
   "author": { "name": "MyOpen Apps", "url": "https://www.myopen.app" },

@@ -10,12 +10,12 @@
 |---|---|
 | [plugin/](../plugin/) | Claude 外掛，安裝的人只會拿到這個資料夾 |
 | [plugin/.claude-plugin/plugin.json](../plugin/.claude-plugin/plugin.json) | 版本號的正本 |
-| [plugin/skills/new-home-3d/SKILL.md](../plugin/skills/new-home-3d/SKILL.md) | Skill 說明，Claude 照這份讀圖 |
-| [plugin/skills/new-home-3d/check.mjs](../plugin/skills/new-home-3d/check.mjs) | 檢查格局 |
-| [plugin/skills/new-home-3d/bundle.mjs](../plugin/skills/new-home-3d/bundle.mjs) | 把 3D 程式合成一個 HTML 檔 |
-| [plugin/skills/new-home-3d/app/](../plugin/skills/new-home-3d/app/) | 3D 程式，外掛和網站 demo 共用 |
-| [plugin/skills/new-home-3d/app/plan.js](../plugin/skills/new-home-3d/app/plan.js) | 指定目前用哪個格局 |
-| [plugin/skills/new-home-3d/app/scenes/](../plugin/skills/new-home-3d/app/scenes/) | 格局，一檔一個 |
+| [plugin/skills/my-home-3d/SKILL.md](../plugin/skills/my-home-3d/SKILL.md) | Skill 說明，Claude 照這份讀圖 |
+| [plugin/skills/my-home-3d/check.mjs](../plugin/skills/my-home-3d/check.mjs) | 檢查格局 |
+| [plugin/skills/my-home-3d/bundle.mjs](../plugin/skills/my-home-3d/bundle.mjs) | 把 3D 程式合成一個 HTML 檔 |
+| [plugin/skills/my-home-3d/app/](../plugin/skills/my-home-3d/app/) | 3D 程式，外掛和網站 demo 共用 |
+| [plugin/skills/my-home-3d/app/plan.js](../plugin/skills/my-home-3d/app/plan.js) | 指定目前用哪個格局 |
+| [plugin/skills/my-home-3d/app/scenes/](../plugin/skills/my-home-3d/app/scenes/) | 格局，一檔一個 |
 | [prompts/zh-hant.md](../prompts/zh-hant.md) | 不裝 Skill 時可以直接貼的提示詞 |
 | [site/process.html](../site/process.html) | 網站的製作過程頁 |
 | [site/images/](../site/images/) | 網站截圖和範例平面圖 |
@@ -26,7 +26,7 @@
 | [docs_dev/](./) | 各版待辦 |
 | [CHANGELOG.md](../CHANGELOG.md) | 更新紀錄 |
 | [BUILD](../BUILD) | build 的正本 |
-| `dist/` | 打包結果，不進 git。Skill 在 `dist/new-home-3d_v<版本>_b<build>.zip`，網站在 `dist/site/` |
+| `dist/` | 打包結果，不進 git。Skill 在 `dist/my-home-3d_v<版本>_b<build>.zip`，網站在 `dist/site/` |
 
 ## 開發
 
@@ -35,7 +35,7 @@
 ```
 node scripts/serve.mjs                          # 開 http://localhost:8000/，不快取，重新整理就是最新的
                                                 # 打包後的網站在 http://localhost:8000/dist/site/demo/
-node plugin/skills/new-home-3d/check.mjs        # 檢查格局
+node plugin/skills/my-home-3d/check.mjs        # 檢查格局
 node scripts/floor-plan.mjs                     # 改過示範格局後，重畫範例平面圖（需要 Chrome）
 node scripts/build.mjs                          # 產生 dist/，Skill zip 檔名帶版本和 build
 ```

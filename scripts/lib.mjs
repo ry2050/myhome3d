@@ -4,7 +4,7 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const SKILL = 'plugin/skills/new-home-3d';
+export const SKILL = 'plugin/skills/my-home-3d';
 export const run = (cmd, args, opt = {}) => (execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', ...opt }) || '').trim();
 export const show = (cmd, args, opt = {}) => run(cmd, args, { stdio: 'inherit', ...opt });
 export const git = (...a) => run('git', a);
@@ -35,4 +35,4 @@ export const nextBuild = () => {
 // 同一個版本可以用新的 build 再發布，取最新的那個 tag
 export const tagOf = (v) => git('tag', '-l', `v${v}_b*`).split('\n').sort().at(-1);
 // 下載檔名都帶版本和 build，下載的人才知道自己拿到哪一版
-export const zipName = (v, b) => `new-home-3d_v${v}_b${b}.zip`;
+export const zipName = (v, b) => `my-home-3d_v${v}_b${b}.zip`;

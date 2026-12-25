@@ -1,4 +1,4 @@
-# New Home 3D
+# My Home 3D
 
 用 Claude 把平面圖變成可以走進去、可以編輯的 3D 網頁。
 
@@ -11,8 +11,8 @@
 |---|---|
 | `demo/` | 示範網頁，只放最新的正式版，版本顯示在左上角 |
 | `process.html`、`process.css`、`images/` | 製作過程頁和截圖 |
-| `downloads/new-home-3d.zip` | Claude Skill |
+| `downloads/my-home-3d.zip` | Claude Skill |
 
 `/myhome3d/` 會打開 `demo/`，舊網址 `/new-home-3d/` 和 `/home3d/` 會自動轉過來，規則在根目錄的 `_redirects`。
 
-示範格局是虛構的。New Home 3D 採用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)，商業用途請聯絡 support@myopen.app。`demo/vendor/` 是 Three.js 0.180.0（MIT，見 `demo/vendor/THREE-LICENSE`）。
+示範格局是虛構的。My Home 3D 採用 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)，商業用途請聯絡 support@myopen.app。`demo/vendor/` 是 Three.js 0.180.0（MIT，見 `demo/vendor/THREE-LICENSE`）。

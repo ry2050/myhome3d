@@ -30,9 +30,9 @@ try {
   if (!dry) web('pull', '--ff-only', 'origin', 'main');
   rmSync(join(site, 'myhome3d'), { recursive: true, force: true });
   cpSync(join(src, 'dist/site'), join(site, 'myhome3d'), { recursive: true });
-  // 換掉 _redirects 裡 New Home 3D 那一段，其他網站的規則不動
+  // 換掉 _redirects 裡 My Home 3D 那一段，其他網站的規則不動
   const rules = join(site, '_redirects'), old = existsSync(rules) ? readFileSync(rules, 'utf8') : '';
-  const others = old.split('\n').filter((l) => !/^(# New Home 3D|\/(home3d|new-home-3d|myhome3d)([\/\s]|$))/.test(l)).join('\n').trimEnd();
+  const others = old.split('\n').filter((l) => !/^(# (?:My|New) Home 3D|\/(home3d|new-home-3d|myhome3d)([\/\s]|$))/.test(l)).join('\n').trimEnd();
   writeFileSync(rules, `${others}\n${readFileSync(join(src, 'site/redirects.txt'), 'utf8').replaceAll('{zip}', file)}`.trimStart());
   web('add', '-A', 'myhome3d', '_redirects');
   if (dry) { console.log(web('diff', '--cached', '--stat')); console.log('\n試跑完成，沒有推送。myopen 的變更還在暫存區'); }
@@ -45,13 +45,13 @@ try {
     let rel;
     try { rel = JSON.parse(run('gh', ['api', `repos/${repo}/releases/tags/${tag}`], { stdio: ['ignore', 'pipe', 'ignore'] })); } catch { /* 還沒有這一版 */ }
     if (!rel) {
-      writeFileSync(join(tmp, 'notes.json'), JSON.stringify({ tag_name: tag, name: `New Home 3D ${tag}`, body: notes(v, src) }));
+      writeFileSync(join(tmp, 'notes.json'), JSON.stringify({ tag_name: tag, name: `My Home 3D ${tag}`, body: notes(v, src) }));
       rel = JSON.parse(gh('-X', 'POST', `repos/${repo}/releases`, '--input', join(tmp, 'notes.json')));
     }
     if (!rel.assets?.some((a) => a.name === file)) gh('-X', 'POST', `https://uploads.github.com/repos/${repo}/releases/${rel.id}/assets?name=${file}`, '-H', 'Content-Type: application/zip', '--input', zip);
 
     // 3. 網站，推上去後 Cloudflare Pages 自動部署
-    if (web('status', '--porcelain')) web('commit', '-m', `feat: New Home 3D ${tag}`, '-m', `來源：${repo}@${commit.slice(0, 7)}`);
+    if (web('status', '--porcelain')) web('commit', '-m', `feat: My Home 3D ${tag}`, '-m', `來源：${repo}@${commit.slice(0, 7)}`);
     show('git', ['push', 'origin', 'main'], { cwd: site });
     console.log(`\n${tag} 已發布：${rel.html_url}\nhttps://www.myopen.app/myhome3d/demo/（約一兩分鐘後生效）`);
   }

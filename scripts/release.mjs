@@ -20,6 +20,6 @@ show('node', ['scripts/build.mjs']);
 git('add', 'BUILD', PAGE);
 git('commit', '-m', `release: v${v} (b${b})`);
 if (branch === 'develop') git('branch', '-f', 'main', 'HEAD');
-git('tag', '-a', tag, '-m', `New Home 3D ${tag}`);
+git('tag', '-a', tag, '-m', `My Home 3D ${tag}`);
 console.log(`\n${tag} 已在本機準備好。確認 dist/site/demo/ 沒問題後，執行 node scripts/publish.mjs ${v}`);
 if (branch === 'main') console.log('這次在 main 進版，請馬上把 main 合回 develop');

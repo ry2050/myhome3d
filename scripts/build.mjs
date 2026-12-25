@@ -1,5 +1,5 @@
 // 從目前的檔案產生成品：node scripts/build.mjs
-//   dist/new-home-3d_v<版本>_b<build>.zip  可上傳到 Claude 的 Skill
+//   dist/my-home-3d_v<版本>_b<build>.zip  可上傳到 Claude 的 Skill
 //   dist/site/            網站檔案，發布時整包放到 myopen/myhome3d/
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,12 +24,12 @@ for (const f of walk(join(ROOT, 'plugin'))) {
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(site, 'downloads'), { recursive: true });
 const zip = zipName(v, b); // 只有檔名帶版本，裡面的資料夾要和 Skill 同名
-run('zip', ['-qrX', join(dist, zip), 'new-home-3d'], { cwd: join(ROOT, SKILL, '..') });
+run('zip', ['-qrX', join(dist, zip), 'my-home-3d'], { cwd: join(ROOT, SKILL, '..') });
 
 for (const f of ['README.md', 'process.html', 'process.css', 'images']) cpSync(join(ROOT, 'site', f), join(site, f), { recursive: true });
 cpSync(join(dist, zip), join(site, 'downloads', zip));
-// 網頁和 README 裡寫的 new-home-3d.zip 換成這一版的檔名。舊的固定網址由 redirects.txt 轉到最新檔案
-for (const f of ['process.html', 'README.md']) { const s = readFileSync(join(site, f), 'utf8'); if (!s.includes('downloads/new-home-3d.zip')) fail(`${f} 找不到下載連結`); writeFileSync(join(site, f), s.replaceAll('new-home-3d.zip', zip)); }
+// 網頁和 README 裡寫的 my-home-3d.zip 換成這一版的檔名。舊的固定網址由 redirects.txt 轉到最新檔案
+for (const f of ['process.html', 'README.md']) { const s = readFileSync(join(site, f), 'utf8'); if (!s.includes('downloads/my-home-3d.zip')) fail(`${f} 找不到下載連結`); writeFileSync(join(site, f), s.replaceAll('my-home-3d.zip', zip)); }
 
 // demo 和外掛是同一份程式，只差三處：Three.js 改由自己的網站提供、存檔位置獨立、檔案網址帶版號
 cpSync(join(ROOT, SKILL, 'app'), demo, { recursive: true });

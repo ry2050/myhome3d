@@ -1,4 +1,4 @@
-# New Home 3D 開發規則
+# My Home 3D 開發規則
 
 - 用繁體中文溝通和寫提交訊息，類型用 `feat:`、`fix:`、`docs:`、`chore:`、`merge:`；`release:` 只由 `release.mjs` 產生。有對應待辦時寫上編號，例如 `fix: 修正存檔 v1.1.2 #3 (b26122601)`。
 - 分支和版本規則與 GBee 相同。在 `develop` 開發，`main` 只放正式版。正式版要急修時在 `main` 修，步驟見下方〈急修〉。
@@ -12,7 +12,7 @@
 - `plugin/` 要符合官方目錄規則：單檔小於 256 KiB、不放壓縮過的程式、不放 zip、不放 symlink。`scripts/build.mjs` 會檢查一部分，另外用 `claude plugin validate ./plugin`。
 - `LICENSE` 有三份，內容要相同：根目錄、`plugin/`、Skill 資料夾。各 `vendor/THREE-LICENSE` 要保留。
 - 改 `app/` 後，桌機和手機寬度都要實際開起來操作過。
-- 對外網址是 `www.myopen.app/myhome3d/`。myopen 的 `myhome3d/` 和 `_redirects` 裡 New Home 3D 那一段由發布腳本產生，不手動修改；轉址規則改 `site/redirects.txt`。
+- 對外網址是 `www.myopen.app/myhome3d/`。myopen 的 `myhome3d/` 和 `_redirects` 裡 My Home 3D 那一段由發布腳本產生，不手動修改；轉址規則改 `site/redirects.txt`。
 
 ## 急修
 

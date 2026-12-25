@@ -1,9 +1,9 @@
 ---
-name: new-home-3d
+name: my-home-3d
 description: 把使用者的室內平面圖（照片、截圖、PDF 或手繪）做成可以走進去、可以換風格與家具的 3D 網頁。使用者上傳平面圖並想看 3D、想試擺家具、想做室內設計或裝潢配色時使用。Turns a floor plan image into a walkable, editable 3D home.
 ---
 
-# New Home 3D：平面圖變成 3D 新家
+# My Home 3D：平面圖變成 3D 新家
 
 `app/` 是已經寫好的 3D 程式。你的工作只有一件：把平面圖讀成 `app/scenes/` 裡的一個格局檔。不要重寫 `app.js`、`furniture.js`，除非使用者要新功能。
 
@@ -49,7 +49,7 @@ node 這個Skill的資料夾/bundle.mjs 工作資料夾/app 輸出.html
 能發布 Artifact 就發布，否則給 HTML 檔。跟使用者說：
 - 哪些尺寸是推估的。
 - 這是看格局、動線和配色用的，不是施工圖。訂家具和系統櫃前要現場丈量；拆牆、水電、結構要找專業人員。
-- 網頁內含 New Home 3D 的程式，授權是 PolyForm Noncommercial，只能用在非商業用途。不要刪掉檔案開頭的授權聲明。
+- 網頁內含 My Home 3D 的程式，授權是 PolyForm Noncommercial，只能用在非商業用途。不要刪掉檔案開頭的授權聲明。
 - 可以在「房內」輸入真實家具的長寬高，看放不放得下。
 
 ## 隱私
