@@ -223,7 +223,9 @@ const orbit = { yaw: 0.42, pitch: 0.98, dist: C.size * 1.55, x: C.x, z: C.z + 0.
 const me = { x: START.x, z: START.z, face: Math.PI, yaw: Math.PI, pitch: -0.12, walk: 0, amp: 0, stall: 0, path: [], moving: false };
 // 身高（公尺）：人物原始模型含頭髮 1.75，眼睛約在身高的 94%
 let tall = clamp(+store.get('height', 170) || 170, 80, 210) / 100; const eye = () => Math.min(tall * 0.94, WALL_H - 0.12);
-const { group: person, pose, limbs } = makePerson(); scene.add(person);
+const people = {}; let who = store.get('person', 'm') === 'f' ? 'f' : 'm', person, pose, limbs;
+function setWho(w) { who = w; if (person) scene.remove(person); ({ group: person, pose, limbs } = people[w] ||= makePerson(w)); person.visible = mode === 'third'; scene.add(person); renderer.shadowMap.needsUpdate = true; draw(); }
+setWho(who);
 const dest = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.16, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0F766E', toneMapped: false })); dest.visible = false; scene.add(dest);
 const inBox = (x, z, r) => solids.some((s) => { const dx = x - clamp(x, s.x0, s.x1), dz = z - clamp(z, s.z0, s.z1); return dx * dx + dz * dz < r * r; });
 const inItem = (x, z, r, minH = 0) => state.items.some((it) => { if (!(bulky(it) || (minH && it.type === 'curtain')) || (minH && it.type !== 'hob' && sizeOf(it).h < minH)) return false; const s = sizeOf(it), c = Math.cos(it.r * R), n = Math.sin(it.r * R), dx = x - it.x, dz = z - it.z, lx = dx * c - dz * n, lz = dx * n + dz * c, qx = lx - clamp(lx, -s.w / 2, s.w / 2), qz = lz - clamp(lz, -s.d / 2, s.d / 2); return qx * qx + qz * qz < r * r; });
@@ -440,6 +442,7 @@ function editor(it) {
 }
 function ui() {
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode)); document.body.dataset.mode = mode;
+  document.querySelectorAll('[data-who]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.who === who));
   document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === tool())); cv.style.cursor = { walk: 'pointer', pick: 'default', move: 'grab', measure: 'crosshair' }[tool()];
   const hold = tool() === 'move' && item(selected); $('held').hidden = !hold; $('help').hidden = !!hold; $('help').textContent = HELP[side()][tool()]; if (hold) { $('held').firstElementChild.textContent = CATALOG[hold.type].name; $('held').querySelector('[data-do=turn]').hidden = !!CATALOG[hold.type].wall; }
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); $('undo').disabled = !undo.length; $('redo').disabled = !redo.length;
@@ -466,6 +469,7 @@ $('total').textContent = `全室 ${sumM2(indoor).toFixed(1)} m²，約 ${(sumM2(
 $('room').onchange = (e) => { selected = null; mark(); gotoRoom(e.target.value); };
 $('time').value = hour; $('time').oninput = (e) => { setTime(+e.target.value); const h = Math.floor(hour); $('clock').textContent = `${h}:${hour % 1 ? '30' : '00'}`; };
 $('undo').onclick = back; $('redo').onclick = fwd;
+document.querySelectorAll('[data-who]').forEach((b) => (b.onclick = () => { setWho(b.dataset.who); store.set('person', who); ui(); }));
 $('tall').value = $('tallv').textContent = Math.round(tall * 100); $('tall').oninput = (e) => { tall = +e.target.value / 100; $('tallv').textContent = e.target.value; store.set('height', +e.target.value); draw(); };
 $('dims').onclick = (e) => { showDims = !showDims; e.currentTarget.setAttribute('aria-pressed', showDims); draw(); };
 $('top').onclick = () => { if (mode !== 'plan') setMode('plan'); const flat = orbit.pitch > 1.5; Object.assign(orbit, flat ? { yaw: homeYaw(), pitch: 0.98 } : { yaw: portrait() ? Math.PI / 2 : 0, pitch: 1.565 }, { x: C.x, z: C.z, dist: fitDist() }); draw(); };
