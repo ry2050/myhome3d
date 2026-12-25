@@ -37,7 +37,7 @@ const view = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.localClippingEnabled = true;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.05, 200);
 const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 const sun = new THREE.DirectionalLight('#fff', 3), hemi = new THREE.HemisphereLight('#fff', '#c9b69c', 1);
@@ -52,7 +52,7 @@ const shadows = () => { renderer.shadowMap.needsUpdate = true; draw(); };
 addEventListener('studio-redraw', draw);
 
 /* ── 牆、門、窗 ─────────────────────────── */
-const solids = []; // 擋人的牆 {x0,x1,z0,z1}
+const solids = [], lintels = []; // 擋人的牆 {x0,x1,z0,z1}，和開口上方的牆（多了開口高度 top）
 const wallMeshes = [];
 const wallMat = new Map(), trim = mat('#fdfcf9', 0.6), capM = mat('#8f877b', 0.9), frame = mat('#4a4d4d', 0.45), leafM = mat('#e9e2d5', 0.55), entryM = mat('#6d4c33', 0.5);
 for (const r of rooms) wallMat.set(r.id, new THREE.MeshStandardMaterial({ roughness: 0.93 }));
@@ -85,6 +85,7 @@ for (const wl of walls) {
     span(s0, s1, 0, o.sill, gFull); span(s0, s1, top, WALL_H, gFull); span(s0, s1, 0, Math.min(CUT, o.sill), gLow, true);
     if (o.type === 'window' || o.type === 'entry') solid(s0, s1);
     if (o.type === 'slide') solid(s0, s0 + o.w / 2);
+    if (o.sill === 0 && top < WALL_H) { solid(s0, s1); lintels.push({ ...solids.pop(), top, door: o.w < 1.2 }); }
     for (const [g, H] of [[gFull, top], [gLow, Math.min(CUT, top)]]) {
       const box = (w, h, d, m, x, y, z, parent) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y + h / 2, z); q.castShadow = m !== glass; q.receiveShadow = true; parent.add(q); return q; };
       const h = H - o.sill; if (h <= 0.02) continue;
@@ -116,7 +117,7 @@ for (const r of rooms.filter((q) => q.outdoor)) { // 陽台欄杆
   }
 }
 const IN = { x0: Math.min(...indoor.map((r) => r.x0)), x1: Math.max(...indoor.map((r) => r.x1)), z0: Math.min(...indoor.map((r) => r.z0)), z1: Math.max(...indoor.map((r) => r.z1)) };
-const ceil = new THREE.Mesh(new THREE.BoxGeometry(IN.x1 - IN.x0 + 0.2, 0.2, IN.z1 - IN.z0 + 0.2), mat('#fbfaf6', 0.95)); ceil.position.set((IN.x0 + IN.x1) / 2, WALL_H + 0.1, (IN.z0 + IN.z1) / 2); ceil.castShadow = ceil.receiveShadow = true; gFull.add(ceil);
+const ceil = new THREE.Mesh(new THREE.BoxGeometry(IN.x1 - IN.x0 + 0.2, 0.2, IN.z1 - IN.z0 + 0.2), new THREE.MeshStandardMaterial({ color: '#fbfaf6', roughness: 0.95 })); ceil.position.set((IN.x0 + IN.x1) / 2, WALL_H + 0.1, (IN.z0 + IN.z1) / 2); ceil.castShadow = ceil.receiveShadow = true; gFull.add(ceil);
 const slab = new THREE.Mesh(new THREE.BoxGeometry(B.x1 - B.x0 + 0.3, 0.2, IN.z1 - IN.z0 + 0.3), mat('#b9b0a3', 0.9)); slab.position.set(C.x, -0.115, (IN.z0 + IN.z1) / 2); slab.receiveShadow = true; scene.add(slab);
 
 /* ── 地板與接觸陰影 ───────────────────────── */
@@ -219,17 +220,17 @@ const person = new THREE.Group(), limbs = [];
 {
   const skin = mat('#d9a57e', 0.7), top = mat('#0F766E', 0.85), pants = mat('#36404a', 0.9), hair = mat('#2b1f1a', 0.8), shoe = mat('#f0ebe2', 0.6);
   const cap = (r, l, m, x, y, z, p = person) => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 6, 14), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
-  cap(0.145, 0.34, top, 0, 1.17, 0).scale.z = 0.72; cap(0.13, 0.05, pants, 0, 0.92, 0).scale.z = 0.8; cap(0.05, 0.05, skin, 0, 1.45, 0);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 18), skin); head.scale.y = 1.15; head.position.y = 1.59; head.castShadow = true;
-  const h = new THREE.Mesh(new THREE.SphereGeometry(0.127, 24, 18, 0, 7, 0, 1.75), hair); h.scale.y = 1.12; h.position.set(0, 1.61, -0.016); h.rotation.x = -0.32; person.add(head, h);
+  cap(0.138, 0.36, top, 0, 1.18, 0).scale.z = 0.7; cap(0.125, 0.05, pants, 0, 0.92, 0).scale.z = 0.8; cap(0.043, 0.08, skin, 0, 1.48, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.083, 24, 18), skin); head.scale.y = 1.3; head.position.y = 1.63; head.castShadow = true;
+  const h = new THREE.Mesh(new THREE.SphereGeometry(0.093, 24, 18, 0, 7, 0, 1.75), hair); h.scale.y = 1.24; h.position.set(0, 1.638, -0.012); h.rotation.x = -0.32; person.add(head, h);
   for (const s of [-1, 1]) {
-    const leg = new THREE.Group(); leg.position.set(s * 0.075, 0.9, 0); cap(0.066, 0.62, pants, 0, -0.42, 0, leg); const f = cap(0.05, 0.12, shoe, 0, -0.85, 0.045, leg); f.rotation.x = Math.PI / 2;
-    const arm = new THREE.Group(); arm.position.set(s * 0.2, 1.36, 0); cap(0.045, 0.3, top, 0, -0.17, 0, arm); cap(0.036, 0.2, skin, 0, -0.43, 0.01, arm); arm.rotation.z = s * 0.09; person.add(leg, arm); limbs.push([leg, s], [arm, -s]);
+    const leg = new THREE.Group(); leg.position.set(s * 0.072, 0.9, 0); cap(0.062, 0.62, pants, 0, -0.42, 0, leg); const f = cap(0.05, 0.12, shoe, 0, -0.85, 0.045, leg); f.rotation.x = Math.PI / 2;
+    const arm = new THREE.Group(); arm.position.set(s * 0.185, 1.38, 0); cap(0.041, 0.3, top, 0, -0.17, 0, arm); cap(0.032, 0.2, skin, 0, -0.43, 0.01, arm); arm.rotation.z = s * 0.09; person.add(leg, arm); limbs.push([leg, s], [arm, -s]);
   }
   scene.add(person);
 }
 const inBox = (x, z, r) => solids.some((s) => { const dx = x - clamp(x, s.x0, s.x1), dz = z - clamp(z, s.z0, s.z1); return dx * dx + dz * dz < r * r; });
-const inItem = (x, z, r) => state.items.some((it) => { if (!bulky(it)) return false; const s = sizeOf(it), c = Math.cos(it.r * R), n = Math.sin(it.r * R), dx = x - it.x, dz = z - it.z, lx = dx * c - dz * n, lz = dx * n + dz * c, qx = lx - clamp(lx, -s.w / 2, s.w / 2), qz = lz - clamp(lz, -s.d / 2, s.d / 2); return qx * qx + qz * qz < r * r; });
+const inItem = (x, z, r, tallOnly) => state.items.some((it) => { if (!bulky(it) || (tallOnly && it.type !== 'hob' && sizeOf(it).h < 1.3)) return false; const s = sizeOf(it), c = Math.cos(it.r * R), n = Math.sin(it.r * R), dx = x - it.x, dz = z - it.z, lx = dx * c - dz * n, lz = dx * n + dz * c, qx = lx - clamp(lx, -s.w / 2, s.w / 2), qz = lz - clamp(lz, -s.d / 2, s.d / 2); return qx * qx + qz * qz < r * r; });
 const blocked = (x, z, r = 0.19) => !roomAt(x, z) || inBox(x, z, r) || inItem(x, z, r);
 let grid = null; const GS = 0.1, GW = Math.ceil((B.x1 - B.x0) / GS), GH = Math.ceil((B.z1 - B.z0) / GS);
 const cellXZ = (i) => [B.x0 + (i % GW + 0.5) * GS, B.z0 + (Math.floor(i / GW) + 0.5) * GS], cellOf = (x, z) => clamp(Math.floor((z - B.z0) / GS), 0, GH - 1) * GW + clamp(Math.floor((x - B.x0) / GS), 0, GW - 1);
@@ -258,20 +259,33 @@ function freeSpot(r) { const g = makeGrid(); let best = null, bd = 1e9; const cx
 const openAt = (a) => { let d = 0; while (d < 7 && !inBox(me.x + Math.sin(a) * d, me.z + Math.cos(a) * d, 0.02)) d += 0.1; return d; };
 function lookBest() { let best = 0, bd = -1; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, d = openAt(a); if (d > bd) { bd = d; best = a; } } me.yaw = me.face = best; }
 function gotoRoom(id) { room = id; const r = roomById(id); if (mode === 'plan') { orbit.x = (r.x0 + r.x1) / 2; orbit.z = (r.z0 + r.z1) / 2; orbit.dist = clamp(Math.max(r.x1 - r.x0, r.z1 - r.z0) * 2.3, 5, 14); } else { [me.x, me.z] = freeSpot(r); me.path = []; camD = 9; lookBest(); } ui(); draw(); }
-// 第三人稱鏡頭在人物後方多遠才不會穿牆。camD 是目前距離：遇到牆馬上靠近，離開牆再慢慢退回
+// 跟著走的鏡頭固定在人物後方 CAM_D。背後的牆會擋住畫面，所以從那面牆切一刀，刀口後面的牆和家具不畫，地板保留
+// camD 是刀口離人物多遠：遇到牆很快靠近，離開牆再慢慢退回
+const CAM_D = 3.4, cutPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 1e6), cutPlanes = [cutPlane];
 let camD = 9;
+const camY = () => clamp(eye() + 0.4 - Math.sin(me.pitch) * CAM_D, 0.4, WALL_H - 0.12);
 function camRoom() {
-  const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), ok = (d) => !inBox(me.x - dx * d, me.z - dz * d, 0.14) && roomAt(me.x - dx * d, me.z - dz * d);
-  let a = 0.15, b = a; while (b < 2.5 && ok(b)) { a = b; b += 0.05; } if (b >= 2.5) return 2.5;
+  const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), h = camY();
+  const lintel = (x, z, d) => lintels.some((l) => x > l.x0 - 0.05 && x < l.x1 + 0.05 && z > l.z0 - 0.05 && z < l.z1 + 0.05 && (l.door || tall + (h - tall) * d / CAM_D > l.top - 0.15)); // 剛走進門時，整面牆都切掉才看得到房間
+  const ok = (d) => { const x = me.x - dx * d, z = me.z - dz * d; return !inBox(x, z, 0.1) && !lintel(x, z, d) && !inItem(x, z, 0.1, true) && roomAt(x, z); };
+  let a = 0.15, b = a; while (b < CAM_D && ok(b)) { a = b; b += 0.05; } if (b >= CAM_D) return CAM_D;
   for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a;
 }
+const cuttable = (o) => { if (o !== ceil) for (const m of [o.material].flat()) if (m && m.clippingPlanes !== cutPlanes) { m.clippingPlanes = cutPlanes; m.needsUpdate = true; } };
 function camera() {
+  cutPlane.constant = 1e6; let shift = 0;
   if (mode === 'plan') { const { yaw, pitch, dist, x, z } = orbit; cam.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(x, 0, z); }
   else {
     const dx = Math.sin(me.yaw), dz = Math.cos(me.yaw), cp = Math.cos(me.pitch), sp = Math.sin(me.pitch);
     if (mode === 'first') { const y = eye(); cam.position.set(me.x, y, me.z); cam.lookAt(me.x + dx * cp, y + sp, me.z + dz * cp); }
-    else { const d = Math.min(camD, camRoom()); cam.position.set(me.x - dx * d * cp, clamp(eye() - sp * d + 0.14, 0.4, WALL_H - 0.12), me.z - dz * d * cp); cam.lookAt(me.x + dx * 0.9, eye() * 0.845 + sp * 0.9, me.z + dz * 0.9); person.visible = d > 0.75; }
+    else {
+      cam.position.set(me.x - dx * CAM_D * cp, camY(), me.z - dz * CAM_D * cp); cam.lookAt(me.x + dx * 1.2, eye() * 0.66 + sp * 1.2, me.z + dz * 1.2);
+      if (camD < CAM_D) { cutPlane.normal.set(dx, 0, dz); cutPlane.constant = camD - me.x * dx - me.z * dz; gFull.traverse(cuttable); gItems.traverse(cuttable); }
+      for (const it of state.items) if (it.type === 'pendant') meshes.get(it.id).visible = (it.x - me.x) * dx + (it.z - me.z) * dz > 0; // 人物背後的吊燈會擋住鏡頭
+      shift = 0.26 * clamp((cam.aspect - 0.6) / 0.9, 0, 1); // 人物偏左，不擋住正前方；直式畫面留在中間
+    }
   }
+  const film = shift * cam.getFilmWidth() * Math.tan(cam.fov * R / 2) * cam.aspect; if (Math.abs(film - cam.filmOffset) > 1e-6) { cam.filmOffset = film; cam.updateProjectionMatrix(); }
   person.scale.setScalar(tall / 1.75); person.position.set(me.x, 0, me.z); person.rotation.y = me.face;
   const sw = Math.sin(me.walk * 7.2) * 0.55 * me.amp; for (const [l, s] of limbs) l.rotation.x = sw * s;
 }
@@ -314,7 +328,7 @@ addEventListener('keydown', (e) => {
   const it = item(selected); if (it) { if (k === 'r') turn(e.shiftKey ? 15 : 90); if (k === 'delete' || k === 'backspace') removeItem(it.id); if (k === 'escape') select(null); }
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
-function pick(e) { const b = view.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const o = [gItems, gFloor, mode === 'plan' ? gLow : gFull]; const h = ray.intersectObjects(o, true).filter((q) => { let p = q.object; while (p) { if (!p.visible) return false; p = p.parent; } return q.object.material !== glass; })[0]; return h && { p: h.point, item: h.object.userData.item, room: h.object.userData.room }; }
+function pick(e) { const b = view.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const o = [gItems, gFloor, mode === 'plan' ? gLow : gFull]; const h = ray.intersectObjects(o, true).filter((q) => { let p = q.object; while (p) { if (!p.visible) return false; p = p.parent; } return q.object.material !== glass && (o.at(1) === q.object.parent || cutPlane.distanceToPoint(q.point) >= 0); })[0]; return h && { p: h.point, item: h.object.userData.item, room: h.object.userData.room }; }
 const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ground = (e) => { const b = view.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); return ray.ray.intersectPlane(plane, new THREE.Vector3()); };
 const cv = $('c');
 cv.addEventListener('pointerdown', (e) => {
@@ -353,7 +367,7 @@ function step(dt) {
   else { while (me.path.length && Math.hypot(me.path[0][0] - me.x, me.path[0][1] - me.z) < 0.01) me.path.shift(); if (me.path.length) { const [tx, tz] = me.path[0], dx = tx - me.x, dz = tz - me.z, l = Math.hypot(dx, dz); reach = l; vx = dx / l; vz = dz / l; let da = Math.atan2(vx, vz) - me.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); me.yaw += da * Math.min(1, dt * 2.4); } }
   me.moving = !!(vx || vz); if (me.moving) { const v = Math.min(1.45 * dt, reach), ox = me.x, oz = me.z, nx = me.x + vx * v, nz = me.z + vz * v, stuck = blocked(me.x, me.z, 0.17); if (stuck || !blocked(nx, me.z, 0.17)) me.x = nx; if (stuck || !blocked(me.x, nz, 0.17)) me.z = nz; me.stall = Math.hypot(me.x - ox, me.z - oz) < v * 0.05 ? me.stall + dt : 0; if (me.stall > 0.3) me.path = []; let da = Math.atan2(vx, vz) - me.face; da = Math.atan2(Math.sin(da), Math.cos(da)); me.face += da * Math.min(1, dt * 11); me.walk += dt; const r = roomAt(me.x, me.z); if (r && r.id !== room) { room = r.id; ui(); } if (mode === 'third') renderer.shadowMap.needsUpdate = true; draw(); } else if (was) draw();
   if (me.moving || me.amp) { me.amp += ((me.moving ? 1 : 0) - me.amp) * Math.min(1, dt * 10); if (!me.moving && me.amp < 0.01) me.amp = 0; if (mode === 'third') renderer.shadowMap.needsUpdate = true; draw(); }
-  if (mode === 'third') { const t = camRoom(), n = t <= camD ? t : t - camD < 0.002 ? t : camD + (t - camD) * Math.min(1, dt * 4); if (n !== camD) { camD = n; draw(); } }
+  if (mode === 'third') { const t = camRoom(), from = Math.min(camD, CAM_D), n = Math.abs(t - from) < 0.002 || camD === 9 ? t : from + (t - from) * Math.min(1, dt * (t < from ? 18 : 5)); if (n !== camD) { camD = n; draw(); } }
 }
 
 /* ── 編輯 ─────────────────────────────── */
