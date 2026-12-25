@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const dir = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), 'app')), out = resolve(process.argv[3] || 'new-home-3d.html');
 const read = (f) => readFileSync(join(dir, f), 'utf8');
-const files = ['vendor/RoundedBoxGeometry.js', 'vendor/RoomEnvironment.js', 'plan.js', 'catalog.js', 'furniture.js', 'app.js'];
+const files = ['vendor/RoundedBoxGeometry.js', 'vendor/RoomEnvironment.js', 'plan.js', 'catalog.js', 'furniture.js', 'person.js', 'app.js'];
 const scene = read('plan.js').match(/export \* from '\.\/(scenes\/[\w.-]+\.js)'/); // plan.js 只指定格局檔，合成時直接放格局內容
 if (!scene) throw new Error("plan.js 要有一行 export * from './scenes/檔名.js'");
 const key = (f) => f.split('/').pop().replace('.js', '');

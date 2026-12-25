@@ -41,7 +41,7 @@ const edit = (f, ...rules) => {
 };
 const q = `?v${v}_b${b}`; // 網站讓瀏覽器快取 4 小時，網址帶版號才能馬上看到新版
 edit('index.html', [/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\//, './vendor/'], ['"studio.css"', `"studio.css${q}"`], ['"app.js"', `"app.js${q}"`]);
-edit('app.js', [/'home3d-' \+ k/g, "'home3d-demo-v1-' + k"], [/from '(\.\/(?:plan|catalog|furniture)\.js)'/g, `from '$1${q}'`]);
+edit('app.js', [/'home3d-' \+ k/g, "'home3d-demo-v1-' + k"], [/from '(\.\/(?:plan|catalog|furniture|person)\.js)'/g, `from '$1${q}'`]);
 edit('furniture.js', [/from '(\.\/catalog\.js)'/, `from '$1${q}'`]);
 edit('plan.js', [/from '(\.\/scenes\/[\w.-]+\.js)'/, `from '$1${q}'`]);
 console.log(`\n已產生 v${v} (b${b})：dist/${zip}、dist/site/`);

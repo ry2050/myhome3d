@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { WALL_H, rooms, walls, baseItems, STYLES } from './plan.js';
 import { CATALOG } from './catalog.js';
+import { makePerson } from './person.js';
 import { ARTS, FLOOR_NAMES, FLOOR_COLORS, buildItem, sizeOf, floorTexture, drawArt, mat, glass, glow } from './furniture.js';
 
 const $ = (id) => document.getElementById(id);
@@ -202,12 +203,17 @@ function problem(it) {
 }
 function mark() {
   while (gMarks.children.length) { const o = gMarks.children[0]; gMarks.remove(o); o.geometry.dispose(); }
-  labels = []; const it = item(selected); if (it) {
+  labels = []; if (tape.length) { // 量距離的兩個點和連線，不會被家具擋住
+    const m = new THREE.MeshBasicMaterial({ color: '#d9482b', toneMapped: false, depthTest: false, transparent: true }), put = (g, p) => { const o = new THREE.Mesh(g, m); o.position.copy(p); o.renderOrder = 9; gMarks.add(o); return o; };
+    for (const p of tape) put(new THREE.SphereGeometry(mode === 'plan' ? 0.07 : 0.03, 16, 12), p);
+    if (tape.length > 1) { const [a, b] = tape, l = a.distanceTo(b), c = a.clone().add(b).multiplyScalar(0.5); if (l > 0.001) put(new THREE.CylinderGeometry(mode === 'plan' ? 0.02 : 0.008, mode === 'plan' ? 0.02 : 0.008, l, 8), c).quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); labels.push({ x: c.x, y: c.y, z: c.z, t: cm(l) + ' cm', c: 'gap' }); }
+  }
+  const it = item(selected); if (it) {
     const b = boxOf(it), bad = problem(it), m = new THREE.MeshBasicMaterial({ color: bad ? '#d9482b' : '#0F766E', toneMapped: false }), s = sizeOf(it), hi = CATALOG[it.type].wall;
     const bar = (w, d, x, z, y = 0.03) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, 0.02, d), m); o.position.set(x, y, z); gMarks.add(o); };
     if (hi) { const o = new THREE.Mesh(new THREE.BoxGeometry(s.w + 0.06, s.h + 0.06, 0.012), m); o.position.set(it.x, 1.55, it.z); o.rotation.y = it.r * R; gMarks.add(o); }
     else for (const z of [b.z0, b.z1]) bar(b.x1 - b.x0, 0.03, it.x, z); if (!hi) for (const x of [b.x0, b.x1]) bar(0.03, b.z1 - b.z0, x, it.z);
-    if (mode === 'plan' && bulky(it)) for (const g of gaps(it)) { if (g.dist < 0.03) continue; const mid = g.from + g.dir * g.dist / 2, x = g.ax === 'x' ? mid : it.x, z = g.ax === 'x' ? it.z : mid; g.ax === 'x' ? bar(g.dist, 0.018, x, z, 0.05) : bar(0.018, g.dist, x, z, 0.05); labels.push({ x, y: 0.08, z, t: Math.round(g.dist * 100) + ' cm', c: 'gap' }); }
+    if ((mode === 'plan' || tool() === 'move') && bulky(it)) for (const g of gaps(it)) { if (g.dist < 0.03) continue; const mid = g.from + g.dir * g.dist / 2, x = g.ax === 'x' ? mid : it.x, z = g.ax === 'x' ? it.z : mid; g.ax === 'x' ? bar(g.dist, 0.018, x, z, 0.05) : bar(0.018, g.dist, x, z, 0.05); labels.push({ x, y: 0.08, z, t: Math.round(g.dist * 100) + ' cm', c: 'gap' }); }
   } draw();
 }
 
@@ -216,19 +222,8 @@ const orbit = { yaw: 0.42, pitch: 0.98, dist: C.size * 1.55, x: C.x, z: C.z + 0.
 const me = { x: START.x, z: START.z, face: Math.PI, yaw: Math.PI, pitch: -0.12, walk: 0, amp: 0, stall: 0, path: [], moving: false };
 // 身高（公尺）：人物原始模型含頭髮 1.75，眼睛約在身高的 94%
 let tall = clamp(+store.get('height', 170) || 170, 80, 210) / 100; const eye = () => Math.min(tall * 0.94, WALL_H - 0.12);
-const person = new THREE.Group(), limbs = [];
-{
-  const skin = mat('#d9a57e', 0.7), top = mat('#0F766E', 0.85), pants = mat('#36404a', 0.9), hair = mat('#2b1f1a', 0.8), shoe = mat('#f0ebe2', 0.6);
-  const cap = (r, l, m, x, y, z, p = person) => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 6, 14), m); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
-  cap(0.138, 0.36, top, 0, 1.18, 0).scale.z = 0.7; cap(0.125, 0.05, pants, 0, 0.92, 0).scale.z = 0.8; cap(0.043, 0.08, skin, 0, 1.48, 0);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.083, 24, 18), skin); head.scale.y = 1.3; head.position.y = 1.63; head.castShadow = true;
-  const h = new THREE.Mesh(new THREE.SphereGeometry(0.093, 24, 18, 0, 7, 0, 1.75), hair); h.scale.y = 1.24; h.position.set(0, 1.638, -0.012); h.rotation.x = -0.32; person.add(head, h);
-  for (const s of [-1, 1]) {
-    const leg = new THREE.Group(); leg.position.set(s * 0.072, 0.9, 0); cap(0.062, 0.62, pants, 0, -0.42, 0, leg); const f = cap(0.05, 0.12, shoe, 0, -0.85, 0.045, leg); f.rotation.x = Math.PI / 2;
-    const arm = new THREE.Group(); arm.position.set(s * 0.185, 1.38, 0); cap(0.041, 0.3, top, 0, -0.17, 0, arm); cap(0.032, 0.2, skin, 0, -0.43, 0.01, arm); arm.rotation.z = s * 0.09; person.add(leg, arm); limbs.push([leg, s], [arm, -s]);
-  }
-  scene.add(person);
-}
+const { group: person, pose, limbs } = makePerson(); scene.add(person);
+const dest = new THREE.Mesh(new THREE.RingGeometry(0.11, 0.16, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0F766E', toneMapped: false })); dest.visible = false; scene.add(dest);
 const inBox = (x, z, r) => solids.some((s) => { const dx = x - clamp(x, s.x0, s.x1), dz = z - clamp(z, s.z0, s.z1); return dx * dx + dz * dz < r * r; });
 const inItem = (x, z, r, tallOnly) => state.items.some((it) => { if (!bulky(it) || (tallOnly && it.type !== 'hob' && sizeOf(it).h < 1.3)) return false; const s = sizeOf(it), c = Math.cos(it.r * R), n = Math.sin(it.r * R), dx = x - it.x, dz = z - it.z, lx = dx * c - dz * n, lz = dx * n + dz * c, qx = lx - clamp(lx, -s.w / 2, s.w / 2), qz = lz - clamp(lz, -s.d / 2, s.d / 2); return qx * qx + qz * qz < r * r; });
 const blocked = (x, z, r = 0.19) => !roomAt(x, z) || inBox(x, z, r) || inItem(x, z, r);
@@ -286,11 +281,12 @@ function camera() {
     }
   }
   const film = shift * cam.getFilmWidth() * Math.tan(cam.fov * R / 2) * cam.aspect; if (Math.abs(film - cam.filmOffset) > 1e-6) { cam.filmOffset = film; cam.updateProjectionMatrix(); }
+  const goal = mode !== 'plan' && me.path.at(-1); dest.visible = !!goal; if (goal) dest.position.set(goal[0], 0.03, goal[1]); // 要走去的位置
   person.scale.setScalar(tall / 1.75); person.position.set(me.x, 0, me.z); person.rotation.y = me.face;
-  const sw = Math.sin(me.walk * 7.2) * 0.55 * me.amp; for (const [l, s] of limbs) l.rotation.x = sw * s;
+  pose(me.walk * 7.2, me.amp);
 }
 function setMode(m) {
-  const enter = mode === 'plan'; mode = m; camD = 9; const plan = m === 'plan'; gLow.visible = plan; gFull.visible = !plan; sky.visible = !plan;
+  const enter = mode === 'plan'; if (m !== mode) tape = []; mode = m; camD = 9; const plan = m === 'plan'; gLow.visible = plan; gFull.visible = !plan; sky.visible = !plan;
   cam.fov = plan ? 42 : m === 'first' ? 68 : 62; person.visible = m === 'third';
   for (const it of state.items) meshes.get(it.id).visible = !(plan && CATALOG[it.type].high);
   if (!plan && blocked(me.x, me.z)) { [me.x, me.z] = freeSpot(roomById(room)); lookBest(); }
@@ -316,6 +312,31 @@ function paintMini() {
   g.fillStyle = '#d9682b'; g.beginPath(); g.moveTo(me.x, me.z); g.arc(me.x, me.z, 1.1, Math.PI / 2 - me.yaw - 0.45, Math.PI / 2 - me.yaw + 0.45); g.globalAlpha = 0.45; g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(me.x, me.z, 0.24, 0, 7); g.fill();
 }
 
+/* ── 動作：點和拖要做什麼 ─────────────────────── */
+// 平面預設選家具，走進屋內預設走路；兩邊各自記住上次選的動作
+const tools = { plan: 'pick', walk: 'walk' }, side = () => (mode === 'plan' ? 'plan' : 'walk'), tool = () => tools[side()];
+const HELP = {
+  plan: { walk: '點一個位置，從那裡開始走', pick: '點家具選取，再拖曳移動。拖空白處旋轉，滾輪縮放', move: '按住家具拖曳。拖空白處旋轉，滾輪縮放', measure: '點兩個位置，量中間的水平距離' },
+  walk: { walk: '點哪裡就走到哪裡。拖曳轉頭，或用 W A S D', pick: '點家具，改尺寸、顏色或移除。拖曳轉頭', move: '按住家具拖曳。拖空白處轉頭', measure: '點兩個位置量距離。拖曳轉頭' },
+};
+let tape = []; // 量距離點過的位置
+function setTool(t) { tools[side()] = t; tape = []; if (t === 'walk' || t === 'measure') selected = null; mark(); ui(); if (matchMedia('(pointer: coarse)').matches) say(HELP[side()][t]); }
+document.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = () => setTool(b.dataset.tool); });
+function measureTo(p) { if (tape.length > 1) tape = []; tape.push(mode === 'plan' ? new THREE.Vector3(p.x, 0.05, p.z) : p.clone()); mark(); }
+// 從平面點一個位置走進去：找最近、站得下的地方
+function enterAt(x, z) { const g = makeGrid(); let best = null, bd = 1e9; for (let i = 0; i < g.length; i++) { if (g[i]) continue; const [a, b] = cellXZ(i), d = (a - x) ** 2 + (b - z) ** 2; if (d < bd && roomAt(a, b)) { bd = d; best = [a, b]; } } if (!best) return; [me.x, me.z] = best; me.path = []; room = roomAt(...best).id; tools.walk = 'walk'; setMode('third'); }
+// 走進屋內搬家具：掛畫和窗簾沿著牆滑動，其他家具照畫面上的拖曳方向在地板上移動
+const alongWall = (it) => CATALOG[it.type].wall || it.type === 'curtain';
+function dragInside(e, d, it) {
+  if (alongWall(it)) {
+    const nx = Math.sin(it.r * R), nz = Math.cos(it.r * R), wall = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(nx, 0, nz), new THREE.Vector3(d.ix, 0, d.iz));
+    const p = hitPlane(d.sx, d.sy, wall), q = hitPlane(e.clientX, e.clientY, wall); if (!p || !q) return null; const s = clamp((q.x - p.x) * nz - (q.z - p.z) * nx, -6, 6); return [d.ix + s * nz, d.iz - s * nx];
+  }
+  const far = Math.max(0.6, Math.hypot(d.ix - cam.position.x, d.iz - cam.position.z)), k = 2 * Math.tan(cam.fov * R / 2) * far / view.clientHeight, a = Math.sin(me.yaw), b = Math.cos(me.yaw);
+  const right = clamp((e.clientX - d.sx) * k, -6, 6), ahead = clamp((d.sy - e.clientY) * k / clamp(cam.position.y / Math.hypot(far, cam.position.y), 0.35, 1), -6, 6);
+  return [d.ix - b * right + a * ahead, d.iz + a * right + b * ahead];
+}
+
 /* ── 操作 ─────────────────────────────── */
 const keys = new Set(), ptr = new Map(), ray = new THREE.Raycaster(), stick = { x: 0, y: 0 };
 let drag = null;
@@ -326,22 +347,28 @@ addEventListener('keydown', (e) => {
   if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { if (/BUTTON|INPUT/.test(e.target.tagName) && k.startsWith('arrow')) return; keys.add(k); me.path = []; e.preventDefault(); draw(); }
   if (k === '1') setMode('plan'); if (k === '2') setMode('third'); if (k === '3') setMode('first');
   const it = item(selected); if (it) { if (k === 'r') turn(e.shiftKey ? 15 : 90); if (k === 'delete' || k === 'backspace') removeItem(it.id); if (k === 'escape') select(null); }
+  else if (k === 'escape') { if (tape.length) { tape = []; mark(); } else setTool(mode === 'plan' ? 'pick' : 'walk'); }
 });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 function pick(e) { const b = view.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const o = [gItems, gFloor, mode === 'plan' ? gLow : gFull]; const h = ray.intersectObjects(o, true).filter((q) => { let p = q.object; while (p) { if (!p.visible) return false; p = p.parent; } return q.object.material !== glass && (o.at(1) === q.object.parent || cutPlane.distanceToPoint(q.point) >= 0); })[0]; return h && { p: h.point, item: h.object.userData.item, room: h.object.userData.room }; }
-const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ground = (e) => { const b = view.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); return ray.ray.intersectPlane(plane, new THREE.Vector3()); };
+const hitPlane = (x, y, pl) => { const b = view.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), cam); return ray.ray.intersectPlane(pl, new THREE.Vector3()); };
+const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ground = (e) => hitPlane(e.clientX, e.clientY, plane);
 const cv = $('c');
 cv.addEventListener('pointerdown', (e) => {
   cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size > 1) { if (drag && drag.before && drag.moved) { state = JSON.parse(drag.before); applyAll(); } drag = null; return; }
   const h = pick(e); drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, hit: h, moved: false, pan: e.button === 2 || e.shiftKey };
-  if (mode === 'plan' && h && h.item && h.item === selected && !drag.pan) { const g = ground(e), it = item(h.item); if (g) { drag.item = it.id; drag.ox = it.x - g.x; drag.oz = it.z - g.z; drag.before = snap(); } }
+  if (h && h.item && !drag.pan && (tool() === 'move' || (mode === 'plan' && tool() === 'pick' && h.item === selected))) {
+    const g = mode === 'plan' ? ground(e) : h.p, it = item(h.item); if (!g) return;
+    if (selected !== it.id) { selected = it.id; tab = CATALOG[it.type].wall ? 'art' : 'items'; mark(); ui(); }
+    Object.assign(drag, { item: it.id, ix: it.x, iz: it.z, ox: it.x - g.x, oz: it.z - g.z, before: snap() });
+  }
 });
 cv.addEventListener('pointermove', (e) => {
   const o = ptr.get(e.pointerId); if (!o) return; const two = ptr.size === 2 && [...ptr.values()], d0 = two && Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y); const dx = e.clientX - o.x, dy = e.clientY - o.y; o.x = e.clientX; o.y = e.clientY;
   const pan = (x, y) => { const k = orbit.dist / view.clientHeight * 0.8, c = Math.cos(orbit.yaw), s = Math.sin(orbit.yaw); orbit.x = clamp(orbit.x - (x * c + y * s) * k, B.x0, B.x1); orbit.z = clamp(orbit.z - (y * c - x * s) * k, B.z0, B.z1); };
   if (two) { if (mode === 'plan') { orbit.dist = clamp(orbit.dist * d0 / Math.max(20, Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y)), 3, C.size * 3); pan(dx / 2, dy / 2); draw(); } return; }
   if (!drag) return; if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moved = true; if (!drag.moved) return;
-  if (drag.item) { const g = ground(e), it = item(drag.item); if (!g || !it) return; const q = (v) => Math.round(v * 20) / 20; it.x = +clamp(q(g.x + drag.ox), B.x0, B.x1).toFixed(3); it.z = +clamp(q(g.z + drag.oz), B.z0, B.z1).toFixed(3); hug(it); placeMesh(it); mark(); shadows(); grid = null; status(); }
+  if (drag.item) { const it = item(drag.item), plan = mode === 'plan', g = plan && ground(e), to = it && (g ? [g.x + drag.ox, g.z + drag.oz] : !plan && dragInside(e, drag, it)); if (!to) return; const q = (v) => (!plan && alongWall(it) ? v : Math.round(v * 20) / 20); it.x = +clamp(q(to[0]), B.x0, B.x1).toFixed(3); it.z = +clamp(q(to[1]), B.z0, B.z1).toFixed(3); hug(it); placeMesh(it); mark(); shadows(); grid = null; status(); }
   else if (mode === 'plan') { if (drag.pan) pan(dx, dy); else { orbit.yaw -= dx * 0.006; orbit.pitch = clamp(orbit.pitch + dy * 0.005, 0.3, 1.565); } draw(); }
   else { me.yaw += dx * 0.0045; me.pitch = clamp(me.pitch + dy * 0.0035, -1.1, 0.9); draw(); }
 });
@@ -351,8 +378,11 @@ function up(e) {
   ptr.delete(e.pointerId); const d = drag; drag = null; if (!d) return;
   if (d.item && d.moved) { undo.push(d.before); redo.length = 0; grid = null; paintAO(); store.set('draft', state); setTime(hour); ui(); return; }
   if (d.moved || e.type === 'pointercancel') return; const h = d.hit;
-  if (h && h.item) { select(h.item); return; } if (selected) { select(null); if (mode === 'plan') return; }
-  if (h && mode !== 'plan') { me.path = route(h.p.x, h.p.z); draw(); } else if (h && h.room) { room = h.room; ui(); }
+  const t = tool(); if (d.item && t === 'move') return; // 按下時已經選取
+  if (t === 'measure') { if (h) measureTo(h.p); return; }
+  if (t === 'walk') { if (selected) select(null); if (!h) return; if (mode === 'plan') enterAt(h.p.x, h.p.z); else { me.path = route(h.p.x, h.p.z); draw(); } return; }
+  if (h && h.item) { select(h.item); return; } if (selected) { select(null); return; }
+  if (mode === 'plan' && h && h.room) { room = h.room; ui(); }
 }
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'plan') orbit.dist = clamp(orbit.dist * Math.exp(e.deltaY * 0.001), 3, C.size * 3); draw(); }, { passive: false });
@@ -371,7 +401,7 @@ function step(dt) {
 }
 
 /* ── 編輯 ─────────────────────────────── */
-function select(id) { selected = id; const it = item(id); if (it) { tab = CATALOG[it.type].wall ? 'art' : 'items'; const r = roomAt(it.x, it.z); if (r) room = r.id; document.body.classList.remove('closed'); } mark(); ui(); }
+function select(id) { selected = id; const it = item(id); if (it) { tab = CATALOG[it.type].wall ? 'art' : 'items'; const r = roomAt(it.x, it.z); if (r) room = r.id; if (tool() !== 'move') document.body.classList.remove('closed'); } mark(); ui(); }
 const one = (id, fn) => commit(() => fn(item(id)), () => { rebuild(item(id)); grid = null; paintAO(); mark(); setTime(hour); });
 const turn = (a) => one(selected, (it) => { it.r = ((it.r + a + 180) % 360 + 360) % 360 - 180; hug(it); });
 function removeItem(id) { commit(() => { state.items = state.items.filter((i) => i.id !== id); if (selected === id) selected = null; }); }
@@ -400,13 +430,15 @@ const swatch = (list, cur, act, label) => `<div class="sw" role="group" aria-lab
 const cm = (v) => Math.round(v * 100);
 function editor(it) {
   const c = CATALOG[it.type], s = sizeOf(it), bad = problem(it);
-  return `<div class="edit"><header><b>${c.name}</b><button data-do="unselect">完成</button></header><p id="fit" class="${bad ? 'bad' : ''}">${bad || (mode === 'plan' && bulky(it) ? '拖曳移動，圖上會標出和四周的距離' : c.wall ? '在下方換圖或改尺寸' : '切到「平面」可以拖曳移動')}</p>
+  return `<div class="edit"><header><b>${c.name}</b><button data-do="unselect">完成</button></header><p id="fit" class="${bad ? 'bad' : ''}">${bad || ((mode === 'plan' || tool() === 'move') && bulky(it) ? '拖曳移動，圖上會標出和四周的距離' : c.wall ? '在下方換圖或改尺寸' : '選「搬家具」就能直接拖曳')}</p>
   <div class="dims">${[['w', '寬'], ['d', '深'], ['h', '高']].filter(([k]) => !(c.wall && k === 'd') && !(c.flat && !c.wall && k === 'h')).map(([k, n]) => `<label>${n}<input id="dim-${k}" data-dim="${k}" type="number" inputmode="numeric" min="10" max="600" value="${cm(s[k])}"><i>cm</i></label>`).join('')}</div>
   ${it.type === 'art' ? '' : swatch(CLOTH, it.color, 'tint', '家具顏色')}
   <div class="row">${c.wall ? '' : '<button data-do="turn">轉 90°</button><button data-do="turn15">轉 15°</button>'}<button data-do="copy">再放一個</button><button data-do="remove">移除</button></div></div>`;
 }
 function ui() {
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode)); document.body.dataset.mode = mode;
+  document.querySelectorAll('[data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === tool())); cv.style.cursor = { walk: 'pointer', pick: 'default', move: 'grab', measure: 'crosshair' }[tool()];
+  const hold = tool() === 'move' && item(selected); $('held').hidden = !hold; $('help').hidden = !!hold; $('help').textContent = HELP[side()][tool()]; if (hold) { $('held').firstElementChild.textContent = CATALOG[hold.type].name; $('held').querySelector('[data-do=turn]').hidden = !!CATALOG[hold.type].wall; }
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); $('undo').disabled = !undo.length; $('redo').disabled = !redo.length;
   $('styles').innerHTML = Object.entries(STYLES).map(([k, s]) => `<button data-style="${k}" aria-pressed="${k === state.style}"><span>${[s.wall, FLOOR_COLORS[s.floor], s.fabric, s.fabric2, s.accent].map((c) => `<i style="background:${c}"></i>`).join('')}</span>${s.name}</button>`).join('');
   $('room').value = room; const r = roomById(room), here = state.items.filter((i) => roomAt(clamp(i.x + Math.sin(i.r * R) * 0.12, B.x0, B.x1 - 0.01), clamp(i.z + Math.cos(i.r * R) * 0.12, B.z0, B.z1 - 0.01)) === r), it = item(selected);
@@ -423,7 +455,7 @@ function ui() {
 }
 // 有房間走不進去（通道窄於 40 公分）時提醒
 function unreachable() { const g = makeGrid(), ok = new Set(); for (let i = 0; i < g.length; i++) if (!g[i]) { const q = roomAt(...cellXZ(i)); if (q) ok.add(q.id); } return rooms.filter((q) => !ok.has(q.id)).map((q) => q.name); }
-function status() { const no = unreachable(); $('warn').hidden = !no.length; $('warn').textContent = no.length ? `家具擋住通道，走不進${no.join('、')}` : ''; const it = item(selected), f = $('fit'); if (it && f && bulky(it)) { const bad = problem(it); f.className = bad ? 'bad' : ''; f.textContent = bad || (mode === 'plan' ? '拖曳移動，圖上會標出和四周的距離' : '切到「平面」可以拖曳移動'); } }
+function status() { const no = unreachable(); $('warn').hidden = !no.length; $('warn').textContent = no.length ? `家具擋住通道，走不進${no.join('、')}` : ''; const it = item(selected), f = $('fit'); if (it && f && bulky(it)) { const bad = problem(it); f.className = bad ? 'bad' : ''; f.textContent = bad || (mode === 'plan' || tool() === 'move' ? '拖曳移動，圖上會標出和四周的距離' : '選「搬家具」就能直接拖曳'); } }
 let sayT; function say(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('toast').classList.remove('on'), 2800); }
 $('room').innerHTML = rooms.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
 const sumM2 = (list) => list.reduce((a, r) => a + m2(r), 0), outdoor = rooms.filter((r) => r.outdoor);
@@ -438,7 +470,7 @@ $('fold').onclick = () => { document.body.classList.toggle('closed'); resize(); 
 document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode))); document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; ui(); }));
 $('styles').onclick = (e) => { const b = e.target.closest('[data-style]'); if (!b) return; const uploads = state.items.filter((i) => i.img); commit(() => { state = styleState(b.dataset.style); selected = null; for (const u of uploads) state.items.push({ ...u, id: nextId++ }); }); say(`換成${STYLES[state.style].name}風格，按復原可以回到剛才的版本`); };
 const tint = (c) => one(selected, (it) => { it.color = c; }), paint = (c) => commit(() => { state.walls[room] = c; }, applyColors);
-$('pane').onclick = (e) => {
+$('pane').onclick = $('held').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, it = item(selected);
   if (d.pick) { select(+d.pick); const p = item(+d.pick); if (p.type === 'art') lookAt(p); } if (d.del) removeItem(+d.del); if (d.add) addItem(d.add); if (d.tint) tint(d.tint); if (d.paint) paint(d.paint);
   if (d.floor) commit(() => { state.floors[room] = d.floor; }, applyColors);

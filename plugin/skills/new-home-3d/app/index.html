@@ -24,15 +24,16 @@ Three.js (MIT): Copyright 2010-2025 Three.js Authors
   <div id="tags" aria-hidden="true"></div>
   <p id="load">正在蓋房子…</p>
   <header class="bar">
-    <div class="title"><div><h1>New Home 3D</h1><small>v1.1.1 (b26122525)</small></div><a href="https://www.myopen.app/myhome3d/process" title="怎麼做的" aria-label="怎麼做的"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></a></div>
+    <div class="title"><div><h1>New Home 3D</h1><small>v1.1.1 (b26122526)</small></div><a href="https://www.myopen.app/myhome3d/process" title="怎麼做的" aria-label="怎麼做的"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg></a></div>
     <div class="seg" role="group" aria-label="視角"><button data-mode="plan">平面</button><button data-mode="third">跟著走</button><button data-mode="first">第一人稱</button></div>
     <div class="tools"><button id="undo">復原</button><button id="redo">重做</button><button id="save">版本</button></div>
   </header>
-  <div class="side"><button id="top">俯視</button><button id="dims" aria-pressed="true">尺寸</button><label class="tall"><span>身高 <b id="tallv"></b> cm</span><input id="tall" type="range" min="80" max="210" step="1"></label></div>
+  <div class="side"><button id="top">俯視</button><button id="dims" aria-pressed="true">尺寸</button><label class="tall"><span>身高 <b id="tallv"></b> cm</span><input id="tall" type="range" min="80" max="210" step="1"></label>
+    <div id="acts" role="group" aria-label="動作"><button data-tool="walk">走路</button><button data-tool="pick">選家具</button><button data-tool="move">搬家具</button><button data-tool="measure">量距離</button></div></div>
   <canvas id="mini" width="240" height="210" aria-hidden="true"></canvas>
   <div id="joy" aria-hidden="true"><i></i></div>
-  <p class="help walkhelp">拖曳轉頭，點地板走過去，或用 W A S D</p>
-  <p class="help planhelp">點家具選取，再拖曳移動。拖空白處旋轉，滾輪縮放</p>
+  <p class="help" id="help"></p>
+  <div id="held" role="group" aria-label="搬家具" hidden><b></b><button data-do="turn">轉 90°</button><button data-do="copy">再放一個</button><button data-do="remove">移除</button><button data-do="unselect">完成</button></div>
   <footer class="dock">
     <div id="styles" role="group" aria-label="風格"></div>
     <label class="clock"><span>時間 <b id="clock">14:00</b></span><input id="time" type="range" min="7" max="21" step="0.5" value="14"></label>
