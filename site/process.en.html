@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Home 3D: turn a floor plan into a 3D home with Claude</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('myopen-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="description" content="Give Claude a floor plan and get a 3D home you can walk through, restyle and furnish. Download the skill and make your own in three steps." />
+  <link rel="alternate" hreflang="zh-Hant" href="https://www.myopen.app/myhome3d/process">
+  <link rel="alternate" hreflang="en" href="https://www.myopen.app/myhome3d/process.en">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/common.css">
+  <link rel="stylesheet" href="../assets/product.css">
+  <link rel="stylesheet" href="process.css">
+</head>
+
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">myopen.app</a>
+      <ul class="nav-links">
+        <li><a href="#make">Make one</a></li>
+        <li><a href="#sample">Sample</a></li>
+        <li><a href="#limits">Limits</a></li>
+        <li><a href="process" hreflang="zh-Hant" lang="zh-Hant">中文</a></li>
+        <li>
+          <button class="theme-toggle" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+  <section id="hero">
+    <div class="container">
+      <p class="hero-eyebrow">My Home 3D</p>
+      <h1>Turn a floor plan into a 3D home with Claude</h1>
+      <p class="hero-sub">Walk through a home before it’s furnished. Switch styles, move furniture and repaint walls. Download the skill to make your own.</p>
+      <div class="acts">
+        <a class="go main" href="demo/en">Open the demo</a>
+        <a class="go" href="downloads/my-home-3d.zip" download>Download the skill</a>
+        <a class="go" href="https://github.com/ry2050/myopen/tree/5738b04/myhome3d" target="_blank" rel="noopener">Source code</a>
+      </div>
+      <figure>
+        <img class="lead-shot" src="images/en/plan.jpg" width="1440" height="810" alt="3D plan view of a three-bedroom home, with a furniture list on the right and style buttons below">
+        <figcaption>The demo is a fictional three-bedroom home, not a real property.</figcaption>
+      </figure>
+      <div class="pics">
+        <figure><img class="lead-shot" src="images/en/walk.jpg" width="1440" height="810" loading="lazy" alt="Living room in the Maximalist style, with a person standing by the rug"><figcaption>Follow a person around to judge furniture size</figcaption></figure>
+        <figure><img class="lead-shot" src="images/en/first.jpg" width="1440" height="810" loading="lazy" alt="First-person view of the living room in the Natural wood style"><figcaption>First person, in 2 pm light</figcaption></figure>
+        <figure><img class="lead-shot" src="images/en/night.jpg" width="1440" height="810" loading="lazy" alt="Main bedroom at night with the bedside lamps on"><figcaption>The same home at 7 pm</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="make">
+    <div class="container">
+      <h2>Make your own</h2>
+      <p><b>A free Claude account is enough to try it.</b> We added the skill in a normal chat on a free account with Sonnet 5.6 (Medium), and it built the 3D home. Free plans have usage limits, so you may need to wait before continuing.</p>
+      <figure class="film">
+        <video class="lead-shot" src="video/demo-en.mp4" poster="video/poster-en.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="Demo video: upload the skill, add a floor plan, type one sentence, and Claude builds the 3D home"></video>
+        <figcaption>The whole process in 38 seconds, with music. The wait of about a minute and a half is sped up. Claude was recorded in Traditional Chinese, with English captions.</figcaption>
+      </figure>
+      <ol>
+        <li>Download <a href="downloads/my-home-3d.zip" download>my-home-3d.zip</a>. Don’t unzip it.</li>
+        <li>In Claude’s settings, turn on “Code execution and file creation”, then upload the zip as a custom skill. See the <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude Help Center</a> for details.</li>
+        <li>Upload your floor plan and say “Use my-home-3d to turn this floor plan into a 3D home.” Plans with dimensions work best. Claude checks the sizes, then creates the web page.</li>
+      </ol>
+      <details>
+        <summary>Don’t want to install anything? Use a prompt</summary>
+        <p>Paste this into an AI chat together with your floor plan. <b>Results vary with this method</b>: the AI has to write the whole 3D program from scratch, so a lot depends on the model. The demo was made with Claude Opus 5.6. If your plan doesn’t include that model, the look and features may be quite different. For steadier results, install the skill, which comes with the 3D program already written.</p>
+        <pre id="prompt">Please turn the floor plan I uploaded into a 3D web page I can walk through, as a single HTML file using Three.js.
+
+Do this first, and wait for me to confirm before writing any code:
+1. List every room in a table with its width × depth in metres, and which side the doors and windows are on. Mark which figures are printed on the plan and which are your estimates.
+2. If any dimensions on the plan contradict each other, list them and ask me. Don’t silently pick one.
+
+Once I confirm, please build:
+- Three views: plan (from above, can rotate and zoom), follow (third person, like The Sims) and first person.
+- Walking that can’t pass through walls or furniture. Click the floor to walk there, or use W A S D. Touch controls on phones.
+- Five styles I can switch with one click: natural wood, minimal, maximalist, mid-century and home office. Furniture colours, floors, wall colours and art change together.
+- Furniture I can select, drag, rotate and remove, with width, depth and height entered in centimetres. Show the distance to whatever is around it, and warn me when it touches a wall or overlaps something.
+- A way to add furniture, change the art (including my own pictures), and change the wall colour and floor of each room.
+- Light I can adjust from morning to evening.
+- Undo, redo, and saved versions in the browser.
+
+When you finish, check that:
+- The top view faces the same way as the original plan and isn’t mirrored.
+- Every room can be reached from the front door.
+- No furniture is stuck in a wall or blocking a door.
+Finally, tell me which dimensions are estimates.</pre>
+        <button class="go" id="copy" type="button">Copy prompt</button>
+      </details>
+    </div>
+  </section>
+
+  <section id="sample">
+    <div class="container">
+      <h2>No floor plan? Try the sample</h2>
+      <p>This is the same home as the <a href="demo/en">demo</a>, so you can compare the rooms and sizes when you’re done.</p>
+      <figure class="sample">
+        <a href="images/en/floor-plan.png" target="_blank" rel="noopener"><img class="lead-shot" src="images/en/floor-plan.png" width="1980" height="1830" loading="lazy" alt="Floor plan with three bedrooms and two bathrooms, with each room’s size in centimetres"></a>
+      </figure>
+      <div class="acts"><a class="go" href="images/en/floor-plan.png" download="my-home-3d-floor-plan-en.png">Download the sample plan</a></div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="container">
+      <h2>How it’s made</h2>
+      <p>Made with Claude Opus 5.6 on 25 December 2026. It took about 15 minutes to go from “I’d like to test something” to a working demo. The home is stored as a set of coordinates and the 3D program builds from it, so a different home only needs different data. The furniture, floors and art are all drawn by code.</p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="container">
+      <h2>Limits and licence</h2>
+      <ul>
+        <li>Good for judging layout, movement and colours. It is not a construction drawing, so measure on site before ordering furniture.</li>
+        <li>Slanted walls, double-height spaces and split levels aren’t supported.</li>
+        <li>Saves are kept in your browser and disappear if you clear its data.</li>
+        <li>A floor plan is personal information. Remove the building name and address before sharing one.</li>
+        <li>Free for personal and noncommercial use. For commercial use, please <a href="mailto:support@myopen.app">contact us</a> first. The licence is <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" target="_blank" rel="noopener">PolyForm Noncommercial 1.0.0</a>.</li>
+      </ul>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <p class="footer-logo">MyOpen.app</p>
+          <p class="footer-tagline">Code To 2050, and beyond!</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="process" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
+          <li><a href="mailto:support@myopen.app">Contact</a></li>
+        </ul>
+      </div>
+      <p class="footer-copy">&copy; 2026 MyOpen Apps</p>
+    </div>
+  </footer>
+
+  <script src="../assets/theme.js"></script>
+  <script>
+    document.getElementById('copy').addEventListener('click', async function () {
+      var p = document.getElementById('prompt');
+      try { await navigator.clipboard.writeText(p.textContent); this.textContent = 'Copied'; }
+      catch (e) { getSelection().selectAllChildren(p); this.textContent = 'Selected. Now press copy'; }
+      setTimeout(() => { this.textContent = 'Copy prompt'; }, 2500);
+    });
+  </script>
+</body>
+
+</html>

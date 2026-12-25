@@ -1,6 +1,6 @@
 // 把示範格局畫成有尺寸標註的平面圖：node scripts/floor-plan.mjs
-// 輸出 site/images/floor-plan.png，讓還沒有平面圖的人拿來試 Skill。改過示範格局要重跑。需要 Google Chrome，路徑可用 CHROME 指定。
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+// 輸出 site/images/floor-plan.png 和英文版 site/images/en/floor-plan.png，讓還沒有平面圖的人拿來試 Skill。改過示範格局要重跑。需要 Google Chrome，路徑可用 CHROME 指定。
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, SKILL, fail, run } from './lib.mjs';
@@ -45,9 +45,19 @@ const area = indoor.reduce((n, r) => n + (r.x1 - r.x0) * (r.z1 - r.z0), 0), nx =
 ['單位：公分，尺寸為牆中心線', `室內 ${area.toFixed(1)} m²（${(area / 3.305785).toFixed(1)} 坪），不含前陽台`, '示範用虛構格局'].forEach((s, i) => add(`<text x="520" y="${ny + i * 29}" class="s">${s}</text>`));
 add(`<path d="M${nx} -155l12 34-12-8-12 8z" fill="${INK}"/><text x="${nx}" y="-163" class="m">北</text><text x="0" y="-140" class="n" style="text-anchor:start;font-size:30px">${TITLE}</text>`);
 
-const W = cm(X1) + 220, H = cm(ZB) + 270, tmp = mkdtempSync(join(tmpdir(), 'floor-plan-')), png = join(ROOT, 'site/images/floor-plan.png');
-try {
-  writeFileSync(join(tmp, 'plan.html'), `<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}text{font-family:"PingFang TC","Noto Sans TC",sans-serif;text-anchor:middle;fill:${INK}}.n{font-size:25px;font-weight:600}.d{font-size:19px;fill:#555}.m{font-size:18px;fill:#555}.s{font-size:18px;text-anchor:start;fill:#555}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -195 ${W} ${H}" width="${W}" height="${H}" style="display:block;background:#fff">${out.join('')}</svg>`);
-  run(chrome, ['--headless=new', '--hide-scrollbars', '--force-device-scale-factor=1.5', `--window-size=${W},${H}`, `--user-data-dir=${join(tmp, 'chrome')}`, `--screenshot=${png}`, `file://${join(tmp, 'plan.html')}`], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 45000 });
-} finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); }
-console.log(`已產生 site/images/floor-plan.png（${W * 1.5} × ${H * 1.5}）`);
+// 英文版：房間名稱用介面的字典，其他句子寫在這裡
+const { EN } = await import(join(ROOT, SKILL, 'app/i18n.js'));
+const WORDS = { ...EN, [TITLE]: 'Three-bedroom floor plan', '大門': 'Entrance', '北': 'N', '單位：公分，尺寸為牆中心線': 'Units: cm, wall centre to wall centre', '示範用虛構格局': 'Fictional plan for demonstration' };
+const english = (t) => WORDS[t] || t.replace(/^室內 ([\d.]+) m².*$/, (_, a) => `Indoor ${a} m² (${Math.round(a * 10.764)} sq ft), excluding balcony`);
+const svg = { '': out.join(''), 'en/': out.join('').replace(/>([^<>]*[\u4e00-\u9fff][^<>]*)</g, (_, t) => { const e = english(t); if (/[\u4e00-\u9fff]/.test(e)) fail(`平面圖缺少英文：${t}`); return `>${e}<`; }) };
+
+const W = cm(X1) + 220, H = cm(ZB) + 270;
+mkdirSync(join(ROOT, 'site/images/en'), { recursive: true });
+for (const [dir, body] of Object.entries(svg)) {
+  const tmp = mkdtempSync(join(tmpdir(), 'floor-plan-')), png = join(ROOT, 'site/images', dir, 'floor-plan.png');
+  try {
+    writeFileSync(join(tmp, 'plan.html'), `<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}text{font-family:"PingFang TC","Noto Sans TC",sans-serif;text-anchor:middle;fill:${INK}}.n{font-size:25px;font-weight:600}.d{font-size:19px;fill:#555}.m{font-size:18px;fill:#555}.s{font-size:18px;text-anchor:start;fill:#555}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -195 ${W} ${H}" width="${W}" height="${H}" style="display:block;background:#fff">${body}</svg>`);
+    run(chrome, ['--headless=new', '--hide-scrollbars', '--force-device-scale-factor=1.5', `--window-size=${W},${H}`, `--user-data-dir=${join(tmp, 'chrome')}`, `--screenshot=${png}`, `file://${join(tmp, 'plan.html')}`], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 45000 });
+  } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); }
+  console.log(`已產生 site/images/${dir}floor-plan.png（${W * 1.5} × ${H * 1.5}）`);
+}

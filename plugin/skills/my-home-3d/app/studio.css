@@ -139,3 +139,8 @@ dialog .row button{background:var(--soft);padding:0 6px}
 @media(min-width:760px){.side{justify-items:stretch}}
 @media(max-width:759px){.tall input[type=range]{height:clamp(56px,calc(100vh - 664px),140px)}}
 @media(max-width:900px){:is(#undo,#redo) span{display:none}.tools :is(#undo,#redo){min-width:44px;justify-content:center}}
+/* 英文字較長：按鈕收窄，提示可以換行 */
+:lang(en) body:not(.closed) #fold::after{content:"Hide"}
+:lang(en) .views button{padding-inline:9px}
+@media(max-width:900px){:lang(en) .help{white-space:normal;width:max-content;max-width:calc(100% - 32px);text-align:center;text-wrap:balance}}
+@media(max-width:400px){:lang(en) .views{gap:4px}:lang(en) .views button{padding-inline:6px;font-size:15px}}

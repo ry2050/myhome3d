@@ -4,8 +4,11 @@ import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { WALL_H, rooms, walls, baseItems, STYLES } from './plan.js';
 import { CATALOG } from './catalog.js';
 import { makePerson } from './person.js';
+import { en, tr, translatePage } from './i18n.js';
 import { ARTS, FLOOR_NAMES, FLOOR_COLORS, buildItem, sizeOf, floorTexture, drawArt, mat, glass, glow } from './furniture.js';
 
+if (en) { translatePage(); document.querySelector('.title a').href = 'https://www.myopen.app/myhome3d/process.en'; for (const o of [...rooms, ...Object.values(CATALOG), ...Object.values(STYLES)]) { o.name = tr(o.name); if (o.group) o.group = tr(o.group); } for (const o of [ARTS, FLOOR_NAMES]) for (const k in o) o[k] = tr(o[k]); }
+const AND = en ? ', ' : '、', area = (m) => (en ? `${m.toFixed(1)} m² (${Math.round(m * 10.764)} sq ft)` : `${m.toFixed(1)} m²，約 ${(m * 0.3025).toFixed(1)} 坪`);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -200,9 +203,9 @@ function gaps(it) {
 }
 function problem(it) {
   if (!bulky(it)) return ''; const b = boxOf(it);
-  if (solids.some((s) => hits(b, s, 0.03))) return '碰到牆了';
+  if (solids.some((s) => hits(b, s, 0.03))) return tr('碰到牆了');
   const o = state.items.find((q) => q !== it && bulky(q) && !(['chair', 'office'].includes(it.type) || ['chair', 'office'].includes(q.type)) && hits(b, boxOf(q), 0.02));
-  return o ? `和${CATALOG[o.type].name}重疊` : '';
+  return o ? tr`和${CATALOG[o.type].name}重疊` : '';
 }
 function mark() {
   while (gMarks.children.length) { const o = gMarks.children[0]; gMarks.remove(o); o.geometry.dispose(); }
@@ -323,8 +326,8 @@ function paintMini() {
 // 平面預設選家具，走進屋內預設走路；兩邊各自記住上次選的動作
 const tools = { plan: 'pick', walk: 'walk' }, side = () => (mode === 'plan' ? 'plan' : 'walk'), tool = () => tools[side()];
 const HELP = {
-  plan: { walk: '點一個位置，從那裡開始走', pick: '點家具選取，再拖曳移動。拖空白處旋轉，滾輪縮放', move: '按住家具拖曳。拖空白處旋轉，滾輪縮放', measure: '點兩個位置，量中間的水平距離' },
-  walk: { walk: '點哪裡就走到哪裡。拖曳轉頭，或用 W A S D', pick: '點家具，改尺寸、顏色或移除。拖曳轉頭', move: '按住家具拖曳。拖空白處轉頭', measure: '點兩個位置量距離。拖曳轉頭' },
+  plan: { walk: tr('點一個位置，從那裡開始走'), pick: tr('點家具選取，再拖曳移動。拖空白處旋轉，滾輪縮放'), move: tr('按住家具拖曳。拖空白處旋轉，滾輪縮放'), measure: tr('點兩個位置，量中間的水平距離') },
+  walk: { walk: tr('點哪裡就走到哪裡。拖曳轉頭，或用 W A S D'), pick: tr('點家具，改尺寸、顏色或移除。拖曳轉頭'), move: tr('按住家具拖曳。拖空白處轉頭'), measure: tr('點兩個位置量距離。拖曳轉頭') },
 };
 let tape = []; // 量距離點過的位置
 function setTool(t) { tools[side()] = t; tape = []; if (t === 'walk' || t === 'measure') selected = null; mark(); ui(); if (matchMedia('(pointer: coarse)').matches) say(HELP[side()][t]); }
@@ -412,13 +415,13 @@ function select(id) { selected = id; const it = item(id); if (it) { tab = CATALO
 const one = (id, fn) => commit(() => fn(item(id)), () => { rebuild(item(id)); grid = null; paintAO(); mark(); setTime(hour); });
 const turn = (a) => one(selected, (it) => { it.r = ((it.r + a + 180) % 360 + 360) % 360 - 180; hug(it); });
 function removeItem(id) { commit(() => { state.items = state.items.filter((i) => i.id !== id); if (selected === id) selected = null; }); }
-function clearItems() { const n = state.items.length; commit(() => { state.items = []; selected = null; }); say(`已移除全屋 ${n} 件，按復原可以找回`); }
+function clearItems() { const n = state.items.length; commit(() => { state.items = []; selected = null; }); say(tr`已移除全屋 ${n} 件，按復原可以找回`); }
 // 換回目前風格的預設擺設；牆色、地板和自己上傳的圖都保留
-function loadDefaults() { commit(() => { const own = state.items.filter((i) => i.img); state.items = [...styleState(state.style).items, ...own.map((u) => ({ ...u, id: nextId++ }))]; selected = null; }); say(`已載入${STYLES[state.style].name}風格的預設家具，按復原可以回到剛才的配置`); }
+function loadDefaults() { commit(() => { const own = state.items.filter((i) => i.img); state.items = [...styleState(state.style).items, ...own.map((u) => ({ ...u, id: nextId++ }))]; selected = null; }); say(tr`已載入${STYLES[state.style].name}風格的預設家具，按復原可以回到剛才的配置`); }
 function addItem(type, o = {}) {
   const r = roomById(room), c = CATALOG[type]; const it = { type, r: 0, x: 0, z: 0, ...o, id: nextId++ };
   if (c.wall) Object.assign(it, wallSpot(r, it)); else { const [x, z] = spotFor(r, it); it.x = x; it.z = z; }
-  commit(() => state.items.push(it), () => { rebuild(it); grid = null; paintAO(); setTime(hour); }); select(it.id); if (c.wall) lookAt(it); const bad = problem(it); say(bad ? `${c.name}放進${r.name}了，但${bad}，請拖到別處` : `已把${c.name}放進${r.name}`);
+  commit(() => state.items.push(it), () => { rebuild(it); grid = null; paintAO(); setTime(hour); }); select(it.id); if (c.wall) lookAt(it); const bad = problem(it); say(bad ? tr`${c.name}放進${r.name}了，但${bad}，請拖到別處` : tr`已把${c.name}放進${r.name}`);
 }
 function spotFor(r, it) { let best = [(r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2], bs = 1e9; for (let x = r.x0 + 0.2; x < r.x1; x += 0.1) for (let z = r.z0 + 0.2; z < r.z1; z += 0.1) { it.x = x; it.z = z; if (problem(it)) continue; const d = Math.hypot(x - (r.x0 + r.x1) / 2, z - (r.z0 + r.z1) / 2); if (d < bs) { bs = d; best = [+x.toFixed(2), +z.toFixed(2)]; } } return best; }
 // 找一面沒有門窗、也沒有其他掛畫的牆
@@ -433,14 +436,14 @@ function lookAt(it) { const r = roomAt(it.x + Math.sin(it.r * R) * 0.3, it.z + M
 /* ── 介面 ─────────────────────────────── */
 const PAINT = ['#f1ece2', '#ffffff', '#e2d3bb', '#d8b9a0', '#b9674a', '#c9d3c4', '#7d9480', '#1f5d57', '#bfd0d8', '#55758a', '#e6c15c', '#4a4744'];
 const CLOTH = ['#cfc6b6', '#f0ebe0', '#8c9a7b', '#1f6b52', '#6f8086', '#2f4a63', '#b5602f', '#c98a1b', '#8f3f3a', '#3b3a38'];
-const swatch = (list, cur, act, label) => `<div class="sw" role="group" aria-label="${label}">${list.map((c) => `<button data-${act}="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${cur === c}"></button>`).join('')}<label class="pickc" title="自訂顏色"><input type="color" id="${act}-custom" data-custom="${act}" value="${cur || '#cfc6b6'}" aria-label="自訂顏色"></label></div>`;
+const swatch = (list, cur, act, label) => `<div class="sw" role="group" aria-label="${label}">${list.map((c) => `<button data-${act}="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${cur === c}"></button>`).join('')}<label class="pickc" title="${tr('自訂顏色')}"><input type="color" id="${act}-custom" data-custom="${act}" value="${cur || '#cfc6b6'}" aria-label="${tr('自訂顏色')}"></label></div>`;
 const cm = (v) => Math.round(v * 100);
 function editor(it) {
   const c = CATALOG[it.type], s = sizeOf(it), bad = problem(it);
-  return `<div class="edit"><header><b>${c.name}</b><button data-do="unselect">完成</button></header><p id="fit" class="${bad ? 'bad' : ''}">${bad || ((mode === 'plan' || tool() === 'move') && bulky(it) ? '拖曳移動，圖上會標出和四周的距離' : c.wall ? '在下方換圖或改尺寸' : '選「搬家具」就能直接拖曳')}</p>
-  <div class="dims">${[['w', '寬'], ['d', '深'], ['h', '高']].filter(([k]) => !(c.wall && k === 'd') && !(c.flat && !c.wall && k === 'h')).map(([k, n]) => `<label>${n}<input id="dim-${k}" data-dim="${k}" type="number" inputmode="numeric" min="10" max="600" value="${cm(s[k])}"><i>cm</i></label>`).join('')}</div>
-  ${it.type === 'art' ? '' : swatch(CLOTH, it.color, 'tint', '家具顏色')}
-  <div class="row">${c.wall ? '' : '<button data-do="turn">轉 90°</button><button data-do="turn15">轉 15°</button>'}<button data-do="copy">再放一個</button><button data-do="remove">移除</button></div></div>`;
+  return `<div class="edit"><header><b>${c.name}</b><button data-do="unselect">${tr('完成')}</button></header><p id="fit" class="${bad ? 'bad' : ''}">${bad || ((mode === 'plan' || tool() === 'move') && bulky(it) ? tr('拖曳移動，圖上會標出和四周的距離') : c.wall ? tr('在下方換圖或改尺寸') : tr('選「搬家具」就能直接拖曳'))}</p>
+  <div class="dims">${[['w', tr('寬')], ['d', tr('深')], ['h', tr('高')]].filter(([k]) => !(c.wall && k === 'd') && !(c.flat && !c.wall && k === 'h')).map(([k, n]) => `<label>${n}<input id="dim-${k}" data-dim="${k}" type="number" inputmode="numeric" min="10" max="600" value="${cm(s[k])}"><i>cm</i></label>`).join('')}</div>
+  ${it.type === 'art' ? '' : swatch(CLOTH, it.color, 'tint', tr('家具顏色'))}
+  <div class="row">${c.wall ? '' : `<button data-do="turn">${tr('轉 90°')}</button><button data-do="turn15">${tr('轉 15°')}</button>`}<button data-do="copy">${tr('再放一個')}</button><button data-do="remove">${tr('移除')}</button></div></div>`;
 }
 function ui() {
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode)); document.body.dataset.mode = mode;
@@ -450,24 +453,25 @@ function ui() {
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); $('undo').disabled = !undo.length; $('redo').disabled = !redo.length;
   $('styles').innerHTML = Object.entries(STYLES).map(([k, s]) => `<button data-style="${k}" aria-pressed="${k === state.style}"><span>${[s.wall, FLOOR_COLORS[s.floor], s.fabric, s.fabric2, s.accent].map((c) => `<i style="background:${c}"></i>`).join('')}</span>${s.name}</button>`).join('');
   $('room').value = room; const r = roomById(room), here = state.items.filter((i) => roomAt(clamp(i.x + Math.sin(i.r * R) * 0.12, B.x0, B.x1 - 0.01), clamp(i.z + Math.cos(i.r * R) * 0.12, B.z0, B.z1 - 0.01)) === r), it = item(selected);
-  $('area').textContent = `${m2(r).toFixed(1)} m²，約 ${(m2(r) * 0.3025).toFixed(1)} 坪`;
-  const line = (i) => { const s = sizeOf(i), c = CATALOG[i.type]; return `<li><button data-pick="${i.id}" aria-pressed="${i.id === selected}"><b>${c.name}${i.type === 'art' ? `：${i.img ? '自己的圖' : ARTS[i.art]}` : ''}</b><small>${cm(s.w)} × ${cm(c.wall ? s.h : s.d)} cm</small></button><button class="x" data-del="${i.id}" aria-label="移除${c.name}">×</button></li>`; };
-  const empty = !state.items.length, starter = `<div class="starter"><b>房子是空的</b><p>先載入一套預設家具，再慢慢改成自己的。每種風格的擺法不同，在畫面下方換風格也會換一套。</p><button data-do="defaults">載入預設家具</button></div>`;
+  $('area').textContent = area(m2(r));
+  const line = (i) => { const s = sizeOf(i), c = CATALOG[i.type]; return `<li><button data-pick="${i.id}" aria-pressed="${i.id === selected}"><b>${i.type === 'art' ? tr`${c.name}：${i.img ? tr('自己的圖') : ARTS[i.art]}` : c.name}</b><small>${cm(s.w)} × ${cm(c.wall ? s.h : s.d)} cm</small></button><button class="x" data-del="${i.id}" aria-label="${tr`移除${c.name}`}">×</button></li>`; };
+  const empty = !state.items.length, starter = `<div class="starter"><b>${tr('房子是空的')}</b><p>${tr('先載入一套預設家具，再慢慢改成自己的。每種風格的擺法不同，在畫面下方換風格也會換一套。')}</p><button data-do="defaults">${tr('載入預設家具')}</button></div>`;
   let h = '';
-  if (tab === 'items') h = (it && it.type !== 'art' ? editor(it) : '') + (empty ? starter : `<ul class="list">${here.filter((i) => i.type !== 'art').map(line).join('') || '<li class="none">這個空間還沒有家具，到「家具」加一件。</li>'}</ul><button class="wide" data-do="defaults">載入預設家具（全屋）</button><button class="wide danger" data-do="clear">移除全部家具（全屋 ${state.items.length} 件）</button>`);
-  if (tab === 'add') { const by = {}; for (const [k, c] of Object.entries(CATALOG)) if (k !== 'art') (by[c.group] ||= []).push([k, c]); h = (empty ? starter : '') + `<p class="hint">點一下就放進${r.name}，之後可以改成你想買的尺寸。</p>` + Object.entries(by).map(([g, l]) => `<h3>${g}</h3><div class="cat">${l.map(([k, c]) => `<button data-add="${k}"><b>${c.name}</b><small>${cm(c.w)} × ${cm(c.d)}</small></button>`).join('')}</div>`).join(''); }
-  if (tab === 'art') h = (it && it.type === 'art' ? editor(it) : '') + `<p class="hint">${it && it.type === 'art' ? '點一張圖，換掉選取的畫。' : `點一張圖，掛到${r.name}牆上。`}</p><div class="arts">${Object.entries(ARTS).map(([k, n]) => `<button data-art="${k}"><canvas width="120" height="90" data-draw="${k}"></canvas>${n}</button>`).join('')}<label class="up"><input type="file" id="upload" accept="image/*"><span>用自己的圖</span></label></div><ul class="list">${here.filter((i) => i.type === 'art').map(line).join('')}</ul>`;
-  if (tab === 'color') h = `<h3>${r.name}的牆</h3>${swatch(PAINT, state.walls[room], 'paint', '牆面顏色')}<button class="wide" data-do="paintall">全室內都用這個牆色</button><h3>${r.name}的地板</h3><div class="floors">${Object.entries(FLOOR_NAMES).map(([k, n]) => `<button data-floor="${k}" aria-pressed="${state.floors[room] === k}"><i style="background:${FLOOR_COLORS[k]}"></i>${n}</button>`).join('')}</div>`;
+  if (tab === 'items') h = (it && it.type !== 'art' ? editor(it) : '') + (empty ? starter : `<ul class="list">${here.filter((i) => i.type !== 'art').map(line).join('') || `<li class="none">${tr('這個空間還沒有家具，到「家具」加一件。')}</li>`}</ul><button class="wide" data-do="defaults">${tr('載入預設家具（全屋）')}</button><button class="wide danger" data-do="clear">${tr`移除全部家具（全屋 ${state.items.length} 件）`}</button>`);
+  if (tab === 'add') { const by = {}; for (const [k, c] of Object.entries(CATALOG)) if (k !== 'art') (by[c.group] ||= []).push([k, c]); h = (empty ? starter : '') + `<p class="hint">${tr`點一下就放進${r.name}，之後可以改成你想買的尺寸。`}</p>` + Object.entries(by).map(([g, l]) => `<h3>${g}</h3><div class="cat">${l.map(([k, c]) => `<button data-add="${k}"><b>${c.name}</b><small>${cm(c.w)} × ${cm(c.d)}</small></button>`).join('')}</div>`).join(''); }
+  if (tab === 'art') h = (it && it.type === 'art' ? editor(it) : '') + `<p class="hint">${it && it.type === 'art' ? tr('點一張圖，換掉選取的畫。') : tr`點一張圖，掛到${r.name}牆上。`}</p><div class="arts">${Object.entries(ARTS).map(([k, n]) => `<button data-art="${k}"><canvas width="120" height="90" data-draw="${k}"></canvas>${n}</button>`).join('')}<label class="up"><input type="file" id="upload" accept="image/*"><span>${tr('用自己的圖')}</span></label></div><ul class="list">${here.filter((i) => i.type === 'art').map(line).join('')}</ul>`;
+  if (tab === 'color') h = `<h3>${tr`${r.name}的牆`}</h3>${swatch(PAINT, state.walls[room], 'paint', tr('牆面顏色'))}<button class="wide" data-do="paintall">${tr('全室內都用這個牆色')}</button><h3>${tr`${r.name}的地板`}</h3><div class="floors">${Object.entries(FLOOR_NAMES).map(([k, n]) => `<button data-floor="${k}" aria-pressed="${state.floors[room] === k}"><i style="background:${FLOOR_COLORS[k]}"></i>${n}</button>`).join('')}</div>`;
   const y = $('pane').scrollTop; $('pane').innerHTML = h; $('pane').scrollTop = it && tab !== 'add' ? 0 : y;
   $('pane').querySelectorAll('[data-draw]').forEach((c) => drawArt(c.getContext('2d'), 120, 90, c.dataset.draw)); status();
 }
 // 有房間走不進去（通道窄於 40 公分）時提醒
 function unreachable() { const g = makeGrid(), ok = new Set(); for (let i = 0; i < g.length; i++) if (!g[i]) { const q = roomAt(...cellXZ(i)); if (q) ok.add(q.id); } return rooms.filter((q) => !ok.has(q.id)).map((q) => q.name); }
-function status() { const no = unreachable(); $('warn').hidden = !no.length; $('warn').textContent = no.length ? `家具擋住通道，走不進${no.join('、')}` : ''; const it = item(selected), f = $('fit'); if (it && f && bulky(it)) { const bad = problem(it); f.className = bad ? 'bad' : ''; f.textContent = bad || (mode === 'plan' || tool() === 'move' ? '拖曳移動，圖上會標出和四周的距離' : '選「搬家具」就能直接拖曳'); } }
+function status() { const no = unreachable(); $('warn').hidden = !no.length; $('warn').textContent = no.length ? tr`家具擋住通道，走不進${no.join(AND)}` : ''; const it = item(selected), f = $('fit'); if (it && f && bulky(it)) { const bad = problem(it); f.className = bad ? 'bad' : ''; f.textContent = bad || (mode === 'plan' || tool() === 'move' ? tr('拖曳移動，圖上會標出和四周的距離') : tr('選「搬家具」就能直接拖曳')); } }
 let sayT; function say(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('toast').classList.remove('on'), 2800); }
 $('room').innerHTML = rooms.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
 const sumM2 = (list) => list.reduce((a, r) => a + m2(r), 0), outdoor = rooms.filter((r) => r.outdoor);
-$('total').textContent = `全室 ${sumM2(indoor).toFixed(1)} m²，約 ${(sumM2(indoor) * 0.3025).toFixed(1)} 坪` + (outdoor.length ? `（${outdoor.map((r) => r.name).join('、')}另計 ${(sumM2(outdoor) * 0.3025).toFixed(1)} 坪）` : '');
+const total = area(sumM2(indoor)), extra = outdoor.map((r) => r.name).join(AND);
+$('total').textContent = en ? `Total ${total}${extra ? `, plus ${extra} ${sumM2(outdoor).toFixed(1)} m²` : ''}` : `全室 ${total}${extra ? `（${extra}另計 ${(sumM2(outdoor) * 0.3025).toFixed(1)} 坪）` : ''}`;
 $('room').onchange = (e) => { selected = null; mark(); gotoRoom(e.target.value); };
 $('time').value = hour; $('time').oninput = (e) => { setTime(+e.target.value); const h = Math.floor(hour); $('clock').textContent = `${h}:${hour % 1 ? '30' : '00'}`; };
 $('undo').onclick = back; $('redo').onclick = fwd;
@@ -477,7 +481,7 @@ $('dims').onclick = (e) => { showDims = !showDims; e.currentTarget.setAttribute(
 $('top').onclick = () => { if (mode !== 'plan') setMode('plan'); const flat = orbit.pitch > 1.5; Object.assign(orbit, flat ? { yaw: homeYaw(), pitch: 0.98 } : { yaw: portrait() ? Math.PI / 2 : 0, pitch: 1.565 }, { x: C.x, z: C.z, dist: fitDist() }); draw(); };
 $('fold').onclick = () => { document.body.classList.toggle('closed'); resize(); };
 document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => setMode(b.dataset.mode))); document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; ui(); }));
-$('styles').onclick = (e) => { const b = e.target.closest('[data-style]'); if (!b) return; const uploads = state.items.filter((i) => i.img); commit(() => { state = styleState(b.dataset.style); selected = null; for (const u of uploads) state.items.push({ ...u, id: nextId++ }); }); say(`換成${STYLES[state.style].name}風格，按復原可以回到剛才的配置`); };
+$('styles').onclick = (e) => { const b = e.target.closest('[data-style]'); if (!b) return; const uploads = state.items.filter((i) => i.img); commit(() => { state = styleState(b.dataset.style); selected = null; for (const u of uploads) state.items.push({ ...u, id: nextId++ }); }); say(tr`換成${STYLES[state.style].name}風格，按復原可以回到剛才的配置`); };
 const tint = (c) => one(selected, (it) => { it.color = c; }), paint = (c) => commit(() => { state.walls[room] = c; }, applyColors);
 $('pane').onclick = $('held').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, it = item(selected);
@@ -490,7 +494,7 @@ $('pane').onclick = $('held').onclick = (e) => {
 };
 $('pane').onchange = (e) => {
   const t = e.target; if (t.dataset.dim && selected) { const v = clamp((+t.value || 0) / 100, 0.1, 6); one(selected, (it) => { it[t.dataset.dim] = v; }); } if (t.dataset.custom === 'tint') tint(t.value); if (t.dataset.custom === 'paint') paint(t.value);
-  if (t.id === 'upload' && t.files[0]) { const im = new Image(), url = URL.createObjectURL(t.files[0]); im.onerror = () => say('這個檔案打不開，請換一張圖片'); im.onload = () => { const k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); const img = c.toDataURL('image/jpeg', 0.82), ratio = c.width / c.height, it = item(selected), size = ratio > 1 ? { w: 0.9, h: +(0.9 / ratio).toFixed(2) } : { h: 0.9, w: +(0.9 * ratio).toFixed(2) }; if (it && it.type === 'art') one(it.id, (q) => Object.assign(q, { img }, size)); else addItem('art', { img, ...size }); }; im.src = url; }
+  if (t.id === 'upload' && t.files[0]) { const im = new Image(), url = URL.createObjectURL(t.files[0]); im.onerror = () => say(tr('這個檔案打不開，請換一張圖片')); im.onload = () => { const k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); const img = c.toDataURL('image/jpeg', 0.82), ratio = c.width / c.height, it = item(selected), size = ratio > 1 ? { w: 0.9, h: +(0.9 / ratio).toFixed(2) } : { h: 0.9, w: +(0.9 * ratio).toFixed(2) }; if (it && it.type === 'art') one(it.id, (q) => Object.assign(q, { img }, size)); else addItem('art', { img, ...size }); }; im.src = url; }
 };
 /* 存檔與匯出 */
 const box = $('saves');
@@ -498,25 +502,25 @@ const saves = () => store.get('saves', []);
 let savesBefore = null; // 刪除或覆蓋前的清單，讓面板裡的「復原」用
 function listSaves(msg = '', before = null) {
   savesBefore = before; $('savemsg').hidden = !msg; $('savemsg').firstElementChild.textContent = msg; $('saveundo').hidden = !before;
-  const when = (t) => { const d = new Date(t); return `，${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  $('savelist').innerHTML = saves().map((s, i) => { const n = esc(s.name); return `<li><div class="ver"><b title="${n}">${n}</b><small>${esc((STYLES[s.state.style] || {}).name || '')}，${s.state.items.length} 件${s.at ? when(s.at) : ''}</small></div><button data-load="${i}" aria-label="載入${n}">載入</button><button data-over="${i}" aria-label="用目前配置覆蓋${n}">覆蓋</button><button class="x" data-drop="${i}" aria-label="刪除${n}">×</button></li>`; }).join('') || '<li class="none">還沒有存檔。取個名字，按「新增存檔」。</li>';
+  const when = (t) => { const d = new Date(t); return `${en ? ', ' : '，'}${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  $('savelist').innerHTML = saves().map((s, i) => { const n = esc(s.name); return `<li><div class="ver"><b title="${n}">${n}</b><small>${esc((STYLES[s.state.style] || {}).name || '')}${en ? ', ' : '，'}${tr`${s.state.items.length} 件`}${s.at ? when(s.at) : ''}</small></div><button data-load="${i}" aria-label="${tr`載入${n}`}">${tr('載入')}</button><button data-over="${i}" aria-label="${tr`用目前配置覆蓋${n}`}">${tr('覆蓋')}</button><button class="x" data-drop="${i}" aria-label="${tr`刪除${n}`}">×</button></li>`; }).join('') || `<li class="none">${tr('還沒有存檔。取個名字，按「新增存檔」。')}</li>`;
 }
 // 名稱重複時加上 (2)、(3)
 function freeName(name) { const used = new Set(saves().map((s) => s.name)); let n = name; for (let i = 2; used.has(n); i++) n = `${name} (${i})`; return n; }
 const suggest = () => { $('name').value = freeName(`${STYLES[state.style].name} ${new Date().getMonth() + 1}/${new Date().getDate()}`); };
 const version = (name) => ({ name, at: Date.now(), state: JSON.parse(snap()) });
-const FULL = '瀏覽器空間不足，沒有存成功。請刪除舊存檔，或改用「複製目前配置」';
+const FULL = tr('瀏覽器空間不足，沒有存成功。請刪除舊存檔，或改用「複製目前配置」');
 $('save').onclick = () => { listSaves(); suggest(); $('layout').value = ''; box.showModal(); };
-$('saveform').onsubmit = (e) => { e.preventDefault(); const name = freeName($('name').value.trim() || '未命名'); if (store.set('saves', [version(name), ...saves()])) { listSaves(`已存成「${name}」`); suggest(); } else listSaves(FULL); };
+$('saveform').onsubmit = (e) => { e.preventDefault(); const name = freeName($('name').value.trim() || tr('未命名')); if (store.set('saves', [version(name), ...saves()])) { listSaves(tr`已存成「${name}」`); suggest(); } else listSaves(FULL); };
 $('savelist').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, l = saves(), old = saves(), s = l[d.load ?? d.over ?? d.drop]; if (!s) return;
-  if (d.load) { replaceState(JSON.stringify(s.state)); box.close(); say(`已載入「${s.name}」，按復原可以回到剛才的配置`); }
-  if (d.over) { l[d.over] = version(s.name); if (store.set('saves', l)) listSaves(`已用目前配置覆蓋「${s.name}」`, old); else listSaves(FULL); }
-  if (d.drop) { l.splice(+d.drop, 1); store.set('saves', l); listSaves(`已刪除「${s.name}」`, old); }
+  if (d.load) { replaceState(JSON.stringify(s.state)); box.close(); say(tr`已載入「${s.name}」，按復原可以回到剛才的配置`); }
+  if (d.over) { l[d.over] = version(s.name); if (store.set('saves', l)) listSaves(tr`已用目前配置覆蓋「${s.name}」`, old); else listSaves(FULL); }
+  if (d.drop) { l.splice(+d.drop, 1); store.set('saves', l); listSaves(tr`已刪除「${s.name}」`, old); }
 };
-$('saveundo').onclick = () => { if (savesBefore) listSaves(store.set('saves', savesBefore) ? '已復原' : FULL); };
-$('copy').onclick = async () => { const t = JSON.stringify(state); try { await navigator.clipboard.writeText(t); say('配置已複製'); } catch { $('layout').value = t; $('layout').select(); } };
-$('paste').onclick = () => { try { const s = JSON.parse($('layout').value); if (!STYLES[s.style] || !Array.isArray(s.items)) throw 0; const hex = (c) => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c); const num = (v) => typeof v === 'number' && isFinite(v); s.items = s.items.filter((i) => CATALOG[i.type] && num(i.x) && num(i.z) && num(i.r)).map((i, n) => { const o = { type: i.type, x: i.x, z: i.z, r: i.r, id: n + 1 }; for (const k of ['w', 'd', 'h', 'y']) if (num(i[k])) o[k] = clamp(i[k], 0.05, 6); if (hex(i.color)) o.color = i.color; if (i.type === 'art') o.art = ARTS[i.art] ? i.art : 'sun'; if (['round', 'oval'].includes(i.form)) o.form = i.form; if (typeof i.img === 'string' && i.img.startsWith('data:image/')) o.img = i.img; return o; }); const base = styleState(s.style); for (const r of rooms) { if (!hex(s.walls?.[r.id])) (s.walls ||= {})[r.id] = base.walls[r.id]; if (!FLOOR_NAMES[s.floors?.[r.id]] && !['tile', 'deck'].includes(s.floors?.[r.id])) (s.floors ||= {})[r.id] = base.floors[r.id]; } replaceState(JSON.stringify({ style: s.style, walls: s.walls, floors: s.floors, items: s.items })); box.close(); say('已套用配置'); } catch { say('這段文字不是有效的配置，請重新複製一次'); } };
+$('saveundo').onclick = () => { if (savesBefore) listSaves(store.set('saves', savesBefore) ? tr('已復原') : FULL); };
+$('copy').onclick = async () => { const t = JSON.stringify(state); try { await navigator.clipboard.writeText(t); say(tr('配置已複製')); } catch { $('layout').value = t; $('layout').select(); } };
+$('paste').onclick = () => { try { const s = JSON.parse($('layout').value); if (!STYLES[s.style] || !Array.isArray(s.items)) throw 0; const hex = (c) => typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c); const num = (v) => typeof v === 'number' && isFinite(v); s.items = s.items.filter((i) => CATALOG[i.type] && num(i.x) && num(i.z) && num(i.r)).map((i, n) => { const o = { type: i.type, x: i.x, z: i.z, r: i.r, id: n + 1 }; for (const k of ['w', 'd', 'h', 'y']) if (num(i[k])) o[k] = clamp(i[k], 0.05, 6); if (hex(i.color)) o.color = i.color; if (i.type === 'art') o.art = ARTS[i.art] ? i.art : 'sun'; if (['round', 'oval'].includes(i.form)) o.form = i.form; if (typeof i.img === 'string' && i.img.startsWith('data:image/')) o.img = i.img; return o; }); const base = styleState(s.style); for (const r of rooms) { if (!hex(s.walls?.[r.id])) (s.walls ||= {})[r.id] = base.walls[r.id]; if (!FLOOR_NAMES[s.floors?.[r.id]] && !['tile', 'deck'].includes(s.floors?.[r.id])) (s.floors ||= {})[r.id] = base.floors[r.id]; } replaceState(JSON.stringify({ style: s.style, walls: s.walls, floors: s.floors, items: s.items })); box.close(); say(tr('已套用配置')); } catch { say(tr('這段文字不是有效的配置，請重新複製一次')); } };
 $('close').onclick = () => box.close();
 
 /* ── 啟動 ─────────────────────────────── */
