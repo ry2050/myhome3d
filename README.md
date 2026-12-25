@@ -35,12 +35,13 @@ node scripts/build.mjs                          # 產生 dist/
 
 - `develop`：日常開發。推送後不影響網站和外掛。
 - `main`：只放正式版，官方外掛目錄追蹤這個分支。
-- 版本號是 `1.1.1`，每次提交另有 build，格式 `YYMMDDNN`，記在 `BUILD`。tag 是 `v1.1.1_b26122501`。
+- 版本號是 `1.1.1`，每次提交另有 build，格式 `YYMMDDNN`，記在 `BUILD`，取各分支最大的值再加 1。tag 是 `v1.1.1_b26122501`。
 
 | 時機 | 指令 |
 |---|---|
 | 每次提交前 | `node scripts/bump.mjs`，提交訊息結尾加上 `(b26122501)` |
-| 開始準備新版 | `node scripts/prepare.mjs 1.1.2`：升版本號、開新的待辦檔、結轉未完成項目 |
+| 開始準備新版 | `node scripts/prepare.mjs 1.1.2`：升版本號、開新的待辦檔、結轉未完成項目並封版舊檔 |
+| 急修正式版 | 在 `main` 執行 `prepare.mjs`、修正、`release.mjs`，馬上合回 `develop` 後再發布 |
 | 進版 | `node scripts/release.mjs 1.1.2`：檢查、打包、移動 `main`、打 tag，只動本機 |
 | 發布 | `node scripts/publish.mjs 1.1.2`：從 tag 重新打包，更新 GitHub Release、`main` 和 [myopen](https://github.com/ry2050/myopen) 網站 |
 

@@ -7,6 +7,7 @@
 - 外掛內不再附 Three.js，改由 jsDelivr 載入固定版本 0.180.0；網站 demo 仍使用自己網站上的檔案。
 - 授權改為 PolyForm Noncommercial 1.0.0，不可商用。1.1 以前的版本仍是 AGPL-3.0。
 - demo 網址改為 `/new-home-3d/demo/`，舊連結會自動轉過去。
+- 進版腳本支援在 `main` 急修，build 不會和其他分支重複。
 
 ## 1.1 - 2026-12-25
 

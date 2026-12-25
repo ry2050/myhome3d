@@ -1,13 +1,28 @@
 # New Home 3D 開發規則
 
-- 用繁體中文溝通和寫提交訊息，格式 `feat:`、`fix:`、`docs:`。
-- 分支和版本規則與 GBee 相同。在 `develop` 開發，`main` 只放正式版。正式版要急修時在 `main` 修，打 tag 後馬上合回 `develop`。
+- 用繁體中文溝通和寫提交訊息，類型用 `feat:`、`fix:`、`docs:`、`chore:`、`merge:`；`release:` 只由 `release.mjs` 產生。有對應待辦時寫上編號，例如 `fix: 修正存檔 v1.1.2 #3 (b26122601)`。
+- 分支和版本規則與 GBee 相同。在 `develop` 開發，`main` 只放正式版。正式版要急修時在 `main` 修，步驟見下方〈急修〉。
 - 每次提交前執行 `node scripts/bump.mjs`，純文件也算。提交訊息第一行結尾加上 `(b<build>)`。
-- 版本號只有使用者明確要求才改。使用者說「準備 v1.1.2」時執行 `scripts/prepare.mjs`；說「進版」或「發布」時才執行 `scripts/release.mjs` 和 `scripts/publish.mjs`。平常修改不動已上架的 demo。
+- 版本號只有使用者明確要求才改。使用者說「準備 v1.1.2」時執行 `scripts/prepare.mjs`。平常修改不動已上架的 demo。
+- 「進版」和「發布」是兩件事。說「進版」只執行 `scripts/release.mjs`，只動本機，做完請使用者看過 `dist/site/demo/`。使用者明確說「發布」才執行 `scripts/publish.mjs`，這一步會公開；還沒進版就先進版，給使用者確認後再發布。
 - 使用者要求時才 push。已發布的 tag 不重打、不移動。
+- 待辦從 `#1` 起編號，引用時帶版本（`v1.1.2 #3`）。做完留在原位打勾，號碼不變；新項目接著最大的號碼。結轉到下一版時重新編號並標「原 v1.1.1 #N」，舊檔封版，由 `prepare.mjs` 處理。
 - 每批工作做完，更新 `docs_dev/TODO_v<版本>.md` 和 `CHANGELOG.md` 再提交。這兩份都會公開。
 - 不可放進 repo：真實平面圖、建案名、門牌、戶別、個人資料。公開後，過去的提交也看得到。
 - `plugin/` 要符合官方目錄規則：單檔小於 256 KiB、不放壓縮過的程式、不放 zip、不放 symlink。`scripts/build.mjs` 會檢查一部分，另外用 `claude plugin validate ./plugin`。
 - `LICENSE` 有三份，內容要相同：根目錄、`plugin/`、Skill 資料夾。各 `vendor/THREE-LICENSE` 要保留。
 - 改 `app/` 後，桌機和手機寬度都要實際開起來操作過。
 - myopen 的 `new-home-3d/` 由發布腳本產生，不手動修改。
+
+## 急修
+
+1. 切到 `main`，使用者指定版本號後執行 `node scripts/prepare.mjs <版本>`。在 `main` 只開這次急修的待辦檔，不結轉、不封版。
+2. 修正、測試、提交，照上面的規則進版。
+3. 進版後馬上把 `main` 合回 `develop`，再等使用者說發布。
+4. 合併時版本號取較大的。`develop` 準備中的版本如果和急修版相同，先問使用者要改成哪一版。
+
+## 平行開發與合併
+
+- 多個 session 同時改程式時，各用自己的 git worktree 和分支，從 `develop` 開，做完合回 `develop`。只 `git add` 自己改的檔案。
+- 合併時解完衝突再執行 `node scripts/bump.mjs`，它會取本機和已抓取的遠端分支中最大的 build 再加 1。
+- `CHANGELOG.md` 和待辦檔兩邊的內容都留。待辦編號重複時，後合併的一方改用新號碼。

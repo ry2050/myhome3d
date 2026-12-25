@@ -16,12 +16,14 @@ export const readVersion = (root = ROOT) => JSON.parse(readFileSync(join(root, '
 export const pageVersion = (root = ROOT) => readFileSync(join(root, SKILL, 'app/index.html'), 'utf8').match(/<small>v([\d.]+)<\/small>/)?.[1];
 export const notes = (v, root = ROOT) => readFileSync(join(root, 'CHANGELOG.md'), 'utf8').split(/^## /m).find((s) => s.startsWith(v + ' ') || s.startsWith(v + '\n'))?.split('\n').slice(1).join('\n').trim();
 
-// build：台北日期 YYMMDD 加當天流水號 NN
+// build：台北日期 YYMMDD 加當天流水號 NN，從所有分支最大的值往下編
 export const readBuild = (root = ROOT) => readFileSync(join(root, 'BUILD'), 'utf8').trim();
 export const writeBuild = (b) => writeFileSync(join(ROOT, 'BUILD'), b + '\n');
 export const nextBuild = () => {
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: '2-digit', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/\D/g, '');
-  const now = readBuild();
+  const refs = git('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes').split('\n').filter(Boolean);
+  const used = refs.map((r) => { try { return run('git', ['show', `${r}:BUILD`], { stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } });
+  const now = [readBuild(), ...used].filter((b) => /^\d{8}$/.test(b)).sort().at(-1) || '';
   if (now.slice(0, 6) > day) fail(`BUILD 是 ${now}，比今天 ${day} 還晚`);
   if (now === day + '99') fail('今天的流水號用完了');
   return now.startsWith(day) ? String(Number(now) + 1) : day + '01';
