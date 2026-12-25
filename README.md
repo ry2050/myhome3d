@@ -8,6 +8,8 @@
 
 ## 三步驟做自己的家
 
+**免費的 Claude 帳號就能試。** 我們用免費帳號、Sonnet 5.6（Medium）在一般對話裡裝上 Skill，成功做出了 3D 新家。免費方案有用量限制。
+
 1. **下載** [Skill 的 zip](https://www.myopen.app/myhome3d/downloads/new-home-3d.zip)，不用解壓縮。
 2. **安裝**：在 Claude 的設定裡打開「程式碼執行與檔案建立」，再把 zip 上傳成自訂 Skill。詳細步驟看 [Claude 說明中心](https://support.claude.com/en/articles/12512180-use-skills-in-claude)。
 3. **上傳平面圖**，說「用這張平面圖做 3D 新家」。Claude 會先列出每個房間的尺寸請你核對，確認後產生一個網頁檔，打開就能走進去。
