@@ -248,7 +248,8 @@ function route(tx, tz) {
 }
 function freeSpot(r) { const g = makeGrid(); let best = null, bd = 1e9; const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2; for (let i = 0; i < g.length; i++) { if (g[i]) continue; const [x, z] = cellXZ(i); if (roomAt(x, z) !== r) continue; const d = (x - cx) ** 2 + (z - cz) ** 2; if (d < bd) { bd = d; best = [x, z]; } } return best || [cx, cz]; }
 // 進房間時，挑最開闊的方向看
-function lookBest() { let best = 0, bd = -1; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; let d = 0; while (d < 7 && !inBox(me.x + Math.sin(a) * d, me.z + Math.cos(a) * d, 0.02)) d += 0.1; if (d > bd) { bd = d; best = a; } } me.yaw = me.face = best; }
+const openAt = (a) => { let d = 0; while (d < 7 && !inBox(me.x + Math.sin(a) * d, me.z + Math.cos(a) * d, 0.02)) d += 0.1; return d; };
+function lookBest() { let best = 0, bd = -1; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, d = openAt(a); if (d > bd) { bd = d; best = a; } } me.yaw = me.face = best; }
 function gotoRoom(id) { room = id; const r = roomById(id); if (mode === 'plan') { orbit.x = (r.x0 + r.x1) / 2; orbit.z = (r.z0 + r.z1) / 2; orbit.dist = clamp(Math.max(r.x1 - r.x0, r.z1 - r.z0) * 2.3, 5, 14); } else { [me.x, me.z] = freeSpot(r); me.path = []; lookBest(); } ui(); draw(); }
 function camera() {
   if (mode === 'plan') { const { yaw, pitch, dist, x, z } = orbit; cam.position.set(x + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(x, 0, z); }
@@ -261,10 +262,11 @@ function camera() {
   const sw = me.moving ? Math.sin(me.walk * 7.2) * 0.55 : 0; for (const [l, s] of limbs) l.rotation.x = sw * s;
 }
 function setMode(m) {
-  mode = m; const plan = m === 'plan'; gLow.visible = plan; gFull.visible = !plan; sky.visible = !plan;
+  const enter = mode === 'plan'; mode = m; const plan = m === 'plan'; gLow.visible = plan; gFull.visible = !plan; sky.visible = !plan;
   cam.fov = plan ? 42 : m === 'first' ? 68 : 62; person.visible = m === 'third';
   for (const it of state.items) meshes.get(it.id).visible = !(plan && CATALOG[it.type].high);
   if (!plan && blocked(me.x, me.z)) { [me.x, me.z] = freeSpot(roomById(room)); lookBest(); }
+  else if (!plan && enter && openAt(me.yaw) < 2) lookBest(); // 剛走進屋內時不要正對著牆
   resize(); setTime(hour); mark(); ui();
 }
 function background() { const c = getComputedStyle(view).backgroundColor; scene.background = new THREE.Color(c); draw(); }
