@@ -2,8 +2,8 @@
 
 把平面圖變成可以走進去的 3D 網頁：換風格、搬家具、掛畫、改牆色，也能輸入真實家具尺寸看放不放得下。
 
-- 打開示範：https://www.myopen.app/new-home-3d/demo/
-- 製作過程與 Skill 下載：https://www.myopen.app/new-home-3d/process
+- 打開示範：https://www.myopen.app/myhome3d/demo/
+- 製作過程與 Skill 下載：https://www.myopen.app/myhome3d/process
 
 ## 目錄
 

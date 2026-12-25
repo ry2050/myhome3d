@@ -12,7 +12,7 @@
 - `plugin/` 要符合官方目錄規則：單檔小於 256 KiB、不放壓縮過的程式、不放 zip、不放 symlink。`scripts/build.mjs` 會檢查一部分，另外用 `claude plugin validate ./plugin`。
 - `LICENSE` 有三份，內容要相同：根目錄、`plugin/`、Skill 資料夾。各 `vendor/THREE-LICENSE` 要保留。
 - 改 `app/` 後，桌機和手機寬度都要實際開起來操作過。
-- myopen 的 `new-home-3d/` 由發布腳本產生，不手動修改。
+- 對外網址是 `www.myopen.app/myhome3d/`。myopen 的 `myhome3d/` 和 `_redirects` 裡 New Home 3D 那一段由發布腳本產生，不手動修改；轉址規則改 `site/redirects.txt`。
 
 ## 急修
 

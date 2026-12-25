@@ -1,7 +1,7 @@
 // 發布一個已經打好的 tag：node scripts/publish.mjs 1.1.2 [--site ../myopen] [--dry-run]
 // 三個地方都從同一個 tag 產生：GitHub Release、main 分支（官方外掛目錄追蹤這裡）、myopen 網站。
 // 中途失敗可以重跑，已完成的步驟會跳過。需要 git 和已登入的 gh。
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ROOT, fail, git, isVersion, notes, readBuild, readVersion, run, show, tagOf } from './lib.mjs';
@@ -28,9 +28,13 @@ try {
   const zip = join(src, 'dist/site/downloads/new-home-3d.zip');
 
   if (!dry) web('pull', '--ff-only', 'origin', 'main');
-  rmSync(join(site, 'new-home-3d'), { recursive: true, force: true });
-  cpSync(join(src, 'dist/site'), join(site, 'new-home-3d'), { recursive: true });
-  web('add', '-A', 'new-home-3d');
+  rmSync(join(site, 'myhome3d'), { recursive: true, force: true });
+  cpSync(join(src, 'dist/site'), join(site, 'myhome3d'), { recursive: true });
+  // 換掉 _redirects 裡 New Home 3D 那一段，其他網站的規則不動
+  const rules = join(site, '_redirects'), old = existsSync(rules) ? readFileSync(rules, 'utf8') : '';
+  const others = old.split('\n').filter((l) => !/^(# New Home 3D|\/(home3d|new-home-3d|myhome3d)([\/\s]|$))/.test(l)).join('\n').trimEnd();
+  writeFileSync(rules, `${others}\n${readFileSync(join(src, 'site/redirects.txt'), 'utf8')}`.trimStart());
+  web('add', '-A', 'myhome3d', '_redirects');
   if (dry) { console.log(web('diff', '--cached', '--stat')); console.log('\n試跑完成，沒有推送。myopen 的變更還在暫存區'); }
   else {
     // 1. 原始碼、tag 一起推，不會只成功一半
@@ -49,6 +53,6 @@ try {
     // 3. 網站，推上去後 Cloudflare Pages 自動部署
     if (web('status', '--porcelain')) web('commit', '-m', `feat: New Home 3D ${tag}`, '-m', `來源：${repo}@${commit.slice(0, 7)}`);
     show('git', ['push', 'origin', 'main'], { cwd: site });
-    console.log(`\n${tag} 已發布：${rel.html_url}\nhttps://www.myopen.app/new-home-3d/demo/（約一兩分鐘後生效）`);
+    console.log(`\n${tag} 已發布：${rel.html_url}\nhttps://www.myopen.app/myhome3d/demo/（約一兩分鐘後生效）`);
   }
 } finally { git('worktree', 'remove', '--force', src); rmSync(tmp, { recursive: true, force: true }); }

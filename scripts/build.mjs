@@ -1,6 +1,6 @@
 // 從目前的檔案產生成品：node scripts/build.mjs
 //   dist/new-home-3d_v<版本>_b<build>.zip  可上傳到 Claude 的 Skill
-//   dist/site/            網站檔案，發布時整包放到 myopen/new-home-3d/
+//   dist/site/            網站檔案，發布時整包放到 myopen/myhome3d/
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, SKILL, fail, pageBuild, pageVersion, readBuild, readVersion, run, show } from './lib.mjs';
