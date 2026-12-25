@@ -26,7 +26,7 @@ mkdirSync(join(site, 'downloads'), { recursive: true });
 const zip = zipName(v, b); // 只有檔名帶版本，裡面的資料夾要和 Skill 同名
 run('zip', ['-qrX', join(dist, zip), 'my-home-3d'], { cwd: join(ROOT, SKILL, '..') });
 
-for (const f of ['README.md', 'process.html', 'process.css', 'images']) cpSync(join(ROOT, 'site', f), join(site, f), { recursive: true });
+for (const f of ['README.md', 'process.html', 'process.css', 'images', 'video']) cpSync(join(ROOT, 'site', f), join(site, f), { recursive: true });
 cpSync(join(dist, zip), join(site, 'downloads', zip));
 // 網頁和 README 裡寫的 my-home-3d.zip 換成這一版的檔名。舊的固定網址由 redirects.txt 轉到最新檔案
 for (const f of ['process.html', 'README.md']) { const s = readFileSync(join(site, f), 'utf8'); if (!s.includes('downloads/my-home-3d.zip')) fail(`${f} 找不到下載連結`); writeFileSync(join(site, f), s.replaceAll('my-home-3d.zip', zip)); }
