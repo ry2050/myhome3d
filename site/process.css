@@ -34,3 +34,4 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-card);border
 .chat-files img{flex:none;width:84px;height:84px;object-fit:cover;border:1px solid var(--border);border-radius:14px;background:#fff}
 main .chat-say{width:fit-content;margin:10px 0 0 auto;padding:12px 18px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);color:var(--text)}
 .chat figcaption{text-align:right}
+@media(max-width:480px){.chat-zip{padding:0 12px;gap:10px;font-size:13px}}
