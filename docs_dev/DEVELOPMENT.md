@@ -16,7 +16,6 @@
 | [plugin/skills/my-home-3d/app/](../plugin/skills/my-home-3d/app/) | 3D 程式，外掛和網站 demo 共用 |
 | [plugin/skills/my-home-3d/app/plan.js](../plugin/skills/my-home-3d/app/plan.js) | 指定目前用哪個格局 |
 | [plugin/skills/my-home-3d/app/scenes/](../plugin/skills/my-home-3d/app/scenes/) | 格局，一檔一個 |
-| [prompts/zh-hant.md](../prompts/zh-hant.md) | 不裝 Skill 時可以直接貼的提示詞 |
 | [site/process.html](../site/process.html) | 網站的製作過程頁 |
 | [site/images/](../site/images/) | 網站截圖和範例平面圖 |
 | [site/README.md](../site/README.md) | 發布到 myopen 的 `myhome3d/README.md` |

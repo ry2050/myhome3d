@@ -45,7 +45,7 @@
 - [x] #45 `AGENTS.md` 補上提交身分和署名，讓 ChatGPT（Codex）照同一套規則更新、提交
 - [x] #46 同步 AGENTS.md 與 CLAUDE.md，手動提交時在共同作者署名標明實際模型名稱與版本
 - [x] #47 說明頁和 README 改成先教免安裝用法：在 Claude 或 ChatGPT 對話附上 ZIP 和平面圖
-- [x] #48 說明頁拿掉「改用提示詞」那一段
+- [x] #48 說明頁拿掉「改用提示詞」那一段，並刪除 `prompts/zh-hant.md`
 
 ## 未完成
 
