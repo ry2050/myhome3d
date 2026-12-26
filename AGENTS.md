@@ -16,13 +16,14 @@
 - 每次手動提交前執行 `node scripts/bump.mjs`，純文件提交也一樣。一起提交腳本更新的 `BUILD` 和 `plugin/skills/my-home-3d/app/index.html`，不要手動改左上角的建置標示。只暫存本次工作涉及的變更。
 - 提交類型用 `feat:`、`fix:`、`docs:`、`chore:`、`merge:`；`release:` 只由 `release.mjs` 產生。有對應待辦時附上版本與編號，首行結尾加 `(b<build>)`，例如 `fix: 修正存檔 v1.1.2 #3 (b26122601)`。
 - 提交的作者和提交者都用 `Robert Yang <robert@myopen.app>`，這是本機 Git 的既有設定。提交前用 `git config user.name` 和 `git config user.email` 確認；不符時改用 `git -c user.name='Robert Yang' -c user.email='robert@myopen.app' commit`，不要修改 Git 設定。
-- 手動提交的訊息最後空一行，加上一行 `Co-Authored-By: Codex <noreply@openai.com>`。只加一次；工具已自動加上時不要重複，也不要寫成 Claude。`release.mjs` 和 `publish.mjs` 產生的提交維持腳本原樣。
-- 提交後用 `git log -1 --format=fuller` 確認作者、首行和 `Co-Authored-By`。完整格式：
+- 手動提交的訊息最後空一行，加上一行 `Co-Authored-By: Codex (實際模型名稱) <noreply@openai.com>`。不要寫成 Claude。`release.mjs` 和 `publish.mjs` 產生的提交維持腳本原樣。
+- 署名中的「實際模型名稱」必須換成本次工作使用的完整模型名稱（含版本），以當前工具或工作階段明示的資訊為準。無法確認時先停止提交並詢問使用者，不得猜測、沿用上次的模型或照抄占位文字。工具已自動署名時，核對並修正原行，不要重複加註。
+- 提交後用 `git log -1 --format=fuller` 確認作者、首行及署名中的模型名稱。格式範本：
 
   ```text
   fix: 修正存檔 v1.1.2 #3 (b26122601)
 
-  Co-Authored-By: Codex <noreply@openai.com>
+  Co-Authored-By: Codex (實際模型名稱) <noreply@openai.com>
   ```
 
 - 提交訊息、標籤和 PR 說明不得包含 `Claude-Session`、Codex 工作階段識別碼或對話網址。推送前檢查所有待推送提交；如有上述資訊，先停止，確認清理方式並移除後才推送。

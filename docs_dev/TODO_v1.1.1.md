@@ -43,6 +43,7 @@
 - [x] #43 說明頁放上 74 秒 3D 操作影片，中英文各一支
 - [x] #44 Claude 與 ChatGPT 共用單一 Skill ZIP，建置時解壓驗證並補上兩種 ChatGPT 用法
 - [x] #45 `AGENTS.md` 補上提交身分和署名，讓 ChatGPT（Codex）照同一套規則更新、提交
+- [x] #46 同步 AGENTS.md 與 CLAUDE.md，手動提交時在共同作者署名標明實際模型名稱與版本
 
 ## 未完成
 

@@ -4,6 +4,9 @@
 - 用繁體中文溝通和寫提交訊息，類型用 `feat:`、`fix:`、`docs:`、`chore:`、`merge:`；`release:` 只由 `release.mjs` 產生。有對應待辦時寫上編號，例如 `fix: 修正存檔 v1.1.2 #3 (b26122601)`。
 - 分支和版本規則與 GBee 相同。在 `develop` 開發，`main` 只放正式版。正式版要急修時在 `main` 修，步驟見下方〈急修〉。
 - 每次提交前執行 `node scripts/bump.mjs`，純文件也算。它會改 `BUILD` 和 `app/index.html` 左上角的標示，兩個檔案一起提交；不要手動改標示。提交訊息第一行結尾加上 `(b<build>)`。
+- 手動提交的訊息最後空一行，加上一行 `Co-Authored-By: Claude Code (實際模型名稱) <noreply@anthropic.com>`。`release.mjs` 和 `publish.mjs` 產生的提交維持腳本原樣。
+- 署名中的「實際模型名稱」必須換成本次工作使用的完整模型名稱（含版本），以當前工具或工作階段明示的資訊為準。無法確認時先停止提交並詢問使用者，不得猜測、沿用上次的模型或照抄占位文字。工具已自動署名時，核對並修正原行，不要重複加註。
+- 提交後用 `git log -1 --format=fuller` 確認作者、首行及署名中的模型名稱。
 - 提交訊息、tag 和 PR 說明都不可放 `Claude-Session` 或 Claude 對話網址。push 前先查要推送的提交，有就先移除再推送。
 - 版本號只有使用者明確要求才改。使用者說「準備 v1.1.2」時執行 `scripts/prepare.mjs`。平常修改不動已上架的 demo。
 - 「進版」和「發布」是兩件事。說「進版」只執行 `scripts/release.mjs`，只動本機，做完請使用者看過 `dist/site/demo/`。使用者明確說「發布」才執行 `scripts/publish.mjs`，這一步會公開；還沒進版就先進版，給使用者確認後再發布。
