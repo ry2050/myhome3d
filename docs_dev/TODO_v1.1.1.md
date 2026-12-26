@@ -57,4 +57,4 @@
 - [ ] #7 新增兩房格局，並在網頁上切換
 - [x] #8 repo 公開前檢查全部提交紀錄
 - [ ] #9 送審 Claude 官方外掛目錄
-- [ ] #11 第一次發布後、repo 公開前，把 GitHub 預設分支從 `develop` 改成 `main`
+- [x] #11 第一次發布後、repo 公開前，把 GitHub 預設分支從 `develop` 改成 `main`
