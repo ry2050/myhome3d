@@ -105,31 +105,6 @@
         <video class="lead-shot" src="video/demo-en.mp4" poster="video/poster-en.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="Demo video: upload the skill, add a floor plan, type one sentence, and Claude builds the 3D home"></video>
         <figcaption>The whole process after installing, in 38 seconds, with music. The wait of about a minute and a half is sped up. Claude was recorded in Traditional Chinese, with English captions.</figcaption>
       </figure>
-      <details>
-        <summary>Don’t want to download a file? Use a prompt</summary>
-        <p>Paste this into an AI chat together with your floor plan. <b>Results vary with this method</b>: the AI has to write the whole 3D program from scratch, so a lot depends on the model. The demo was made with Claude Opus 5.6. If your plan doesn’t include that model, the look and features may be quite different. For steadier results, attach the skill file as shown above. It comes with the 3D program already written.</p>
-        <pre id="prompt">Please turn the floor plan I uploaded into a 3D web page I can walk through, as a single HTML file using Three.js.
-
-Do this first, and wait for me to confirm before writing any code:
-1. List every room in a table with its width × depth in metres, and which side the doors and windows are on. Mark which figures are printed on the plan and which are your estimates.
-2. If any dimensions on the plan contradict each other, list them and ask me. Don’t silently pick one.
-
-Once I confirm, please build:
-- Three views: plan (from above, can rotate and zoom), follow (third person, like The Sims) and first person.
-- Walking that can’t pass through walls or furniture. Click the floor to walk there, or use W A S D. Touch controls on phones.
-- Five styles I can switch with one click: natural wood, minimal, maximalist, mid-century and home office. Furniture colours, floors, wall colours and art change together.
-- Furniture I can select, drag, rotate and remove, with width, depth and height entered in centimetres. Show the distance to whatever is around it, and warn me when it touches a wall or overlaps something.
-- A way to add furniture, change the art (including my own pictures), and change the wall colour and floor of each room.
-- Light I can adjust from morning to evening.
-- Undo, redo, and saved versions in the browser.
-
-When you finish, check that:
-- The top view faces the same way as the original plan and isn’t mirrored.
-- Every room can be reached from the front door.
-- No furniture is stuck in a wall or blocking a door.
-Finally, tell me which dimensions are estimates.</pre>
-        <button class="go" id="copy" type="button">Copy prompt</button>
-      </details>
     </div>
   </section>
 
@@ -183,12 +158,6 @@ Finally, tell me which dimensions are estimates.</pre>
 
   <script src="../assets/theme.js"></script>
   <script>
-    document.getElementById('copy').addEventListener('click', async function () {
-      var p = document.getElementById('prompt');
-      try { await navigator.clipboard.writeText(p.textContent); this.textContent = 'Copied'; }
-      catch (e) { getSelection().selectAllChildren(p); this.textContent = 'Selected. Now press copy'; }
-      setTimeout(() => { this.textContent = 'Copy prompt'; }, 2500);
-    });
     // 播一支影片時，暫停另一支
     const films = [...document.querySelectorAll('.film video')];
     for (const v of films) v.addEventListener('play', () => films.forEach((o) => o !== v && o.pause()));

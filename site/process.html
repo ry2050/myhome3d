@@ -105,31 +105,6 @@
         <video class="lead-shot" src="video/demo.mp4" poster="video/poster.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="示範影片：上傳 Skill、貼上平面圖、說一句話，Claude 做出 3D 新家"></video>
         <figcaption>38 秒看安裝後的完整過程，有配樂，用 Claude 示範。等待約一分半的部分已快轉。影片裡的上傳位置是「外掛程式 → 新增 → 上傳外掛程式」。</figcaption>
       </figure>
-      <details>
-        <summary>不想下載檔案？改用提示詞</summary>
-        <p>把這段和平面圖一起貼給 AI。<b>這個方法不一定做得好</b>：AI 要從零寫出整個 3D 程式，成果很看模型的能力。示範是用 Claude Opus 5.6 做的，如果你的方案沒有這個模型，畫面和功能可能會差很多。想要穩定的結果，建議用上面的方法附上 Skill 檔案，3D 程式已經寫好了。</p>
-        <pre id="prompt">請把我上傳的室內平面圖做成一個可以走進去的 3D 網頁，用單一 HTML 檔和 Three.js 完成。
-
-先做這件事，等我確認再開始寫程式：
-1. 用表格列出每個房間的寬 × 深（公尺）、門窗在哪一側。標明哪些是圖上寫的、哪些是你推估的。
-2. 圖上標註互相矛盾的地方列出來問我，不要自己默默選一個。
-
-我確認後，請做出：
-- 三種視角：平面（從上方看，可旋轉縮放）、跟著走（第三人稱，像模擬市民）、第一人稱。
-- 走動時不能穿牆，也不能穿過家具。點地板可以走過去，也能用 W A S D。手機要能用觸控操作。
-- 五種風格可以一鍵切換：原木、極簡、濃彩、中古、在家工作。家具顏色、地板、牆色和掛畫跟著換。
-- 點選家具後可以拖曳、旋轉、移除，並用公分輸入寬、深、高。圖上標出它和四周的距離；卡到牆或重疊時要提醒。
-- 可以加家具、換掛畫（包括上傳我自己的圖）、改每個房間的牆色和地板。
-- 早上到晚上的光線可以調整。
-- 復原、重做，以及把版本存在瀏覽器。
-
-做完請自己檢查：
-- 俯視圖和原圖的方位一致，沒有左右相反。
-- 從大門走得到每個房間。
-- 沒有家具卡在牆裡或擋住門。
-最後告訴我哪些尺寸是推估的。</pre>
-        <button class="go" id="copy" type="button">複製提示詞</button>
-      </details>
     </div>
   </section>
 
@@ -183,12 +158,6 @@
 
   <script src="../assets/theme.js"></script>
   <script>
-    document.getElementById('copy').addEventListener('click', async function () {
-      var p = document.getElementById('prompt');
-      try { await navigator.clipboard.writeText(p.textContent); this.textContent = '已複製'; }
-      catch (e) { getSelection().selectAllChildren(p); this.textContent = '已選取，請按複製'; }
-      setTimeout(() => { this.textContent = '複製提示詞'; }, 2500);
-    });
     // 播一支影片時，暫停另一支
     const films = [...document.querySelectorAll('.film video')];
     for (const v of films) v.addEventListener('play', () => films.forEach((o) => o !== v && o.pause()));
