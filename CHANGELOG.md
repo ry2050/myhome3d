@@ -3,7 +3,7 @@
 ## 1.1.1
 
 - Claude 與 ChatGPT 共用同一份 Skill ZIP。新增 ChatGPT 安裝及對話附檔說明，建置時自動驗證解壓後的格局檢查與 HTML 合成。
-- 不用安裝也能用：在 Claude 或 ChatGPT 的對話附上 Skill ZIP 和平面圖就能做。中英文說明頁和 README 改成先教這個方法。
+- 不用安裝也能用：在網頁版的 Claude 或 ChatGPT 對話附上 Skill ZIP 和平面圖就能做。中英文說明頁和 README 改成先教這個方法。
 - 獨立成自己的 repo，並包成 Claude 外掛。外掛、Skill 下載檔、網站 demo 使用同一個版本號。
 - 格局改成一檔一個，放在 `app/scenes/`，目前有示範用的三房。
 - 外掛內不再附 Three.js，改由 jsDelivr 載入固定版本 0.180.0；網站 demo 仍使用自己網站上的檔案。

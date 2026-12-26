@@ -8,10 +8,10 @@
 
 ## 做自己的家
 
-**不用安裝，Claude 和 ChatGPT 的對話都能用。**
+**不用安裝，用網頁版的 Claude 或 ChatGPT 對話就可以。**
 
 1. **下載** [Skill 的 zip](https://www.myopen.app/myhome3d/downloads/my-home-3d.zip)，不用解壓縮。
-2. **附上檔案**：開一個新對話，把 zip 和平面圖附在同一則訊息。照片或截圖都可以，最好有尺寸標註。
+2. **附上檔案**：打開網頁版的 [Claude](https://claude.ai/) 或 [ChatGPT](https://chatgpt.com/)，開一個新對話，把 zip 和平面圖附在同一則訊息。照片或截圖都可以，最好有尺寸標註。
 3. **說一句話**：「用 my-home-3d skill 把這張平面圖做成 3D 新家」。如果先列出尺寸請你核對，確認後就會產生可以互動的網頁。
 
 對話要能執行程式和產生檔案。用 Claude 時，先在設定裡打開「程式碼執行與檔案建立」。如果拿到的是 HTML 檔，下載後用瀏覽器打開，需要連網。
