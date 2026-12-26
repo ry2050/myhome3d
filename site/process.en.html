@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Home 3D: turn a floor plan into a 3D home with Claude</title>
+  <title>My Home 3D: turn a floor plan into a 3D home with Claude or ChatGPT</title>
   <script>
     (function () {
       try {
@@ -15,7 +15,7 @@
       } catch (e) {}
     })();
   </script>
-  <meta name="description" content="Give Claude a floor plan and get a 3D home you can walk through, restyle and furnish. Download the skill and make your own in three steps." />
+  <meta name="description" content="Give Claude or ChatGPT a floor plan and get a 3D home you can walk through, restyle and furnish. Nothing to install: just attach the skill file and your floor plan." />
   <link rel="alternate" hreflang="zh-Hant" href="https://www.myopen.app/myhome3d/process">
   <link rel="alternate" hreflang="en" href="https://www.myopen.app/myhome3d/process.en">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,8 +54,8 @@
   <section id="hero">
     <div class="container">
       <p class="hero-eyebrow">My Home 3D</p>
-      <h1>Turn a floor plan into a 3D home with Claude</h1>
-      <p class="hero-sub">Walk through a home before it’s furnished. Switch styles, move furniture and repaint walls. Download the skill to make your own.</p>
+      <h1>Turn a floor plan into a 3D home with Claude or ChatGPT</h1>
+      <p class="hero-sub">Walk through a home before it’s furnished. Switch styles, move furniture and repaint walls. Nothing to install: attach the skill file and your floor plan to make your own.</p>
       <div class="acts">
         <a class="go main" href="demo/en">Open the demo</a>
         <a class="go" href="downloads/my-home-3d.zip" download>Download the skill</a>
@@ -80,19 +80,34 @@
   <section id="make">
     <div class="container">
       <h2>Make your own</h2>
-      <p><b>A free Claude account is enough to try it.</b> We added the skill in a normal chat on a free account with Sonnet 5.6 (Medium), and it built the 3D home. Free plans have usage limits, so you may need to wait before continuing.</p>
-      <figure class="film">
-        <video class="lead-shot" src="video/demo-en.mp4" poster="video/poster-en.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="Demo video: upload the skill, add a floor plan, type one sentence, and Claude builds the 3D home"></video>
-        <figcaption>The whole process in 38 seconds, with music. The wait of about a minute and a half is sped up. Claude was recorded in Traditional Chinese, with English captions.</figcaption>
-      </figure>
+      <p><b>Nothing to install.</b> In a Claude or ChatGPT chat, attach the skill file and your floor plan, type one sentence, and you get an interactive 3D home.</p>
       <ol>
         <li>Download <a href="downloads/my-home-3d.zip" download>my-home-3d.zip</a>. Don’t unzip it.</li>
-        <li>In Claude’s settings, turn on “Code execution and file creation”, then upload the zip as a custom skill. See the <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude Help Center</a> for details.</li>
-        <li>Upload your floor plan and say “Use my-home-3d to turn this floor plan into a 3D home.” Plans with dimensions work best. Claude checks the sizes, then creates the web page.</li>
+        <li>Start a new chat in Claude or ChatGPT and attach the zip and your floor plan to the same message. A photo or screenshot is fine, ideally with dimensions.</li>
+        <li>Say “Use the my-home-3d skill to turn this floor plan into a 3D home.” If it lists the sizes for you to check first, confirm them and it will create the web page.</li>
       </ol>
+      <figure class="chat">
+        <div class="chat-files">
+          <div class="chat-zip"><span aria-hidden="true">ZIP</span><b>my-home-3d.zip</b></div>
+          <img src="images/en/floor-plan.png" width="1980" height="1830" loading="lazy" alt="Attached floor plan">
+        </div>
+        <p class="chat-say">Use the my-home-3d skill to turn this floor plan into a 3D home</p>
+        <figcaption>Your message looks like this. The picture is the sample floor plan below.</figcaption>
+      </figure>
+      <p>The chat must be able to run code and create files. In Claude, first turn on “Code execution and file creation” in settings. If you get an HTML file, download it and open it in a browser while online.</p>
+      <h3>Use it often? Install the skill</h3>
+      <p>Install it once, then just attach a floor plan each time. It’s the same zip.</p>
+      <ul>
+        <li><b>Claude</b>: upload the zip as a custom skill. See the <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude Help Center</a>. Free accounts work too: we built one with Sonnet 5.6 (Medium). Free plans have usage limits.</li>
+        <li><b>ChatGPT</b>: if Skills is available on your account, upload the zip from your computer. See the <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" target="_blank" rel="noopener">ChatGPT Help Center</a>.</li>
+      </ul>
+      <figure class="film">
+        <video class="lead-shot" src="video/demo-en.mp4" poster="video/poster-en.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="Demo video: upload the skill, add a floor plan, type one sentence, and Claude builds the 3D home"></video>
+        <figcaption>The whole process after installing, in 38 seconds, with music. The wait of about a minute and a half is sped up. Claude was recorded in Traditional Chinese, with English captions.</figcaption>
+      </figure>
       <details>
-        <summary>Don’t want to install anything? Use a prompt</summary>
-        <p>Paste this into an AI chat together with your floor plan. <b>Results vary with this method</b>: the AI has to write the whole 3D program from scratch, so a lot depends on the model. The demo was made with Claude Opus 5.6. If your plan doesn’t include that model, the look and features may be quite different. For steadier results, install the skill, which comes with the 3D program already written.</p>
+        <summary>Don’t want to download a file? Use a prompt</summary>
+        <p>Paste this into an AI chat together with your floor plan. <b>Results vary with this method</b>: the AI has to write the whole 3D program from scratch, so a lot depends on the model. The demo was made with Claude Opus 5.6. If your plan doesn’t include that model, the look and features may be quite different. For steadier results, attach the skill file as shown above. It comes with the 3D program already written.</p>
         <pre id="prompt">Please turn the floor plan I uploaded into a 3D web page I can walk through, as a single HTML file using Three.js.
 
 Do this first, and wait for me to confirm before writing any code:

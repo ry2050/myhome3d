@@ -12,7 +12,7 @@
 |---|---|
 | `demo/` | 示範網頁，只放最新的正式版，版本顯示在左上角 |
 | `process.html`、`process.en.html`、`process.css`、`images/`、`video/` | 中英文製作過程頁、截圖和示範影片 |
-| `downloads/my-home-3d.zip` | Claude / ChatGPT 共用 Skill，可安裝或在 ChatGPT 對話中和圖檔一起附上 |
+| `downloads/my-home-3d.zip` | Claude / ChatGPT 共用 Skill，可以在對話中和平面圖一起附上，也可以安裝 |
 
 `/myhome3d/` 會打開 `demo/`，舊網址 `/new-home-3d/` 和 `/home3d/` 會自動轉過來，規則在根目錄的 `_redirects`。
 

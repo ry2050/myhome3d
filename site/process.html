@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Home 3D：用 Claude 把平面圖變成 3D 新家</title>
+  <title>My Home 3D：用 Claude 或 ChatGPT 把平面圖變成 3D 新家</title>
   <script>
     (function () {
       try {
@@ -15,7 +15,7 @@
       } catch (e) {}
     })();
   </script>
-  <meta name="description" content="把平面圖交給 Claude，變成可以走進去、換風格、搬家具的 3D 新家。下載 Skill，三個步驟就能做自己的家。" />
+  <meta name="description" content="把平面圖交給 Claude 或 ChatGPT，變成可以走進去、換風格、搬家具的 3D 新家。不用安裝，附上 Skill 檔案和平面圖就能做。" />
   <link rel="alternate" hreflang="zh-Hant" href="https://www.myopen.app/myhome3d/process">
   <link rel="alternate" hreflang="en" href="https://www.myopen.app/myhome3d/process.en">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,8 +54,8 @@
   <section id="hero">
     <div class="container">
       <p class="hero-eyebrow">My Home 3D</p>
-      <h1>用 Claude 把平面圖變成 3D 新家</h1>
-      <p class="hero-sub">走進還沒裝潢的房子，換風格、搬家具、改牆色。下載 Skill，就能做自己的家。</p>
+      <h1>用 Claude 或 ChatGPT 把平面圖變成 3D 新家</h1>
+      <p class="hero-sub">走進還沒裝潢的房子，換風格、搬家具、改牆色。不用安裝，附上 Skill 檔案和平面圖就能做自己的家。</p>
       <div class="acts">
         <a class="go main" href="demo/">打開示範</a>
         <a class="go" href="downloads/my-home-3d.zip" download>下載 Skill</a>
@@ -80,19 +80,34 @@
   <section id="make">
     <div class="container">
       <h2>做一個自己的家</h2>
-      <p><b>免費的 Claude 帳號就能試。</b>我們用免費帳號、Sonnet 5.6（Medium）在一般對話裡裝上 Skill，成功做出了 3D 新家。免費方案有用量限制，用完要等一段時間再繼續。</p>
-      <figure class="film">
-        <video class="lead-shot" src="video/demo.mp4" poster="video/poster.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="示範影片：上傳 Skill、貼上平面圖、說一句話，Claude 做出 3D 新家"></video>
-        <figcaption>38 秒看完整過程，有配樂。等待約一分半的部分已快轉。影片裡的上傳位置是「外掛程式 → 新增 → 上傳外掛程式」。</figcaption>
-      </figure>
+      <p><b>不用安裝。</b>在 Claude 或 ChatGPT 的對話裡，附上 Skill 檔案和平面圖，說一句話，就會做出可以互動的 3D 新家。</p>
       <ol>
         <li>下載 <a href="downloads/my-home-3d.zip" download>my-home-3d.zip</a>，不用解壓縮。</li>
-        <li>在 Claude 的設定裡打開「程式碼執行與檔案建立」，再把 zip 上傳成自訂 Skill。詳細步驟看 <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude 說明中心</a>。</li>
-        <li>上傳平面圖，說「用 my-home-3d 把這張平面圖做成 3D 新家」。最好用有尺寸標註的圖。核對尺寸後就會產生網頁。</li>
+        <li>在 Claude 或 ChatGPT 開一個新對話，把 zip 和平面圖附在同一則訊息。照片或截圖都可以，最好有尺寸標註。</li>
+        <li>說「用 my-home-3d skill 把這張平面圖做成 3D 新家」。如果先列出尺寸請你核對，確認後就會產生網頁。</li>
       </ol>
+      <figure class="chat">
+        <div class="chat-files">
+          <div class="chat-zip"><span aria-hidden="true">ZIP</span><b>my-home-3d.zip</b></div>
+          <img src="images/floor-plan.png" width="1980" height="1830" loading="lazy" alt="附上的平面圖">
+        </div>
+        <p class="chat-say">用 my-home-3d skill 把這張平面圖做成 3D 新家</p>
+        <figcaption>訊息像這樣，送出就可以。圖是下方的範例平面圖。</figcaption>
+      </figure>
+      <p>對話要能執行程式和產生檔案。用 Claude 時，請先在設定裡打開「程式碼執行與檔案建立」。如果拿到的是 HTML 檔，下載後用瀏覽器打開，需要連網。</p>
+      <h3>常用的話，安裝成 Skill</h3>
+      <p>安裝一次，之後只要附上平面圖。用的是同一個 zip。</p>
+      <ul>
+        <li><b>Claude</b>：把 zip 上傳成自訂 Skill，步驟看 <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude" target="_blank" rel="noopener">Claude 說明中心</a>。免費帳號也能用，我們用 Sonnet 5.6（Medium）試做成功。免費方案有用量限制。</li>
+        <li><b>ChatGPT</b>：帳號有開放 Skills 時，可以從電腦上傳 zip，步驟看 <a href="https://help.openai.com/en/articles/20001066-skills-in-chatgpt" target="_blank" rel="noopener">ChatGPT 說明中心</a>。</li>
+      </ul>
+      <figure class="film">
+        <video class="lead-shot" src="video/demo.mp4" poster="video/poster.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="示範影片：上傳 Skill、貼上平面圖、說一句話，Claude 做出 3D 新家"></video>
+        <figcaption>38 秒看安裝後的完整過程，有配樂，用 Claude 示範。等待約一分半的部分已快轉。影片裡的上傳位置是「外掛程式 → 新增 → 上傳外掛程式」。</figcaption>
+      </figure>
       <details>
-        <summary>不想安裝？改用提示詞</summary>
-        <p>把這段和平面圖一起貼給 AI。<b>這個方法不一定做得好</b>：AI 要從零寫出整個 3D 程式，成果很看模型的能力。示範是用 Claude Opus 5.6 做的，如果你的方案沒有這個模型，畫面和功能可能會差很多。想要穩定的結果，建議安裝 Skill，3D 程式已經寫好了。</p>
+        <summary>不想下載檔案？改用提示詞</summary>
+        <p>把這段和平面圖一起貼給 AI。<b>這個方法不一定做得好</b>：AI 要從零寫出整個 3D 程式，成果很看模型的能力。示範是用 Claude Opus 5.6 做的，如果你的方案沒有這個模型，畫面和功能可能會差很多。想要穩定的結果，建議用上面的方法附上 Skill 檔案，3D 程式已經寫好了。</p>
         <pre id="prompt">請把我上傳的室內平面圖做成一個可以走進去的 3D 網頁，用單一 HTML 檔和 Three.js 完成。
 
 先做這件事，等我確認再開始寫程式：
