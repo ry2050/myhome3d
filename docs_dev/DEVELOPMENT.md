@@ -4,7 +4,7 @@
 
 ## 目錄
 
-這個 repo 是唯一的原始碼。網站 [myopen](https://github.com/ry2050/myopen) 的 `myhome3d/` 只放發布出去的成品，不要在那邊改。下面的路徑都從 repo 根目錄算起。
+這個 repo 是唯一的原始碼。網站 repo `myopen`（不公開）的 `myhome3d/` 只放發布出去的成品，不要在那邊改。下面的路徑都從 repo 根目錄算起。
 
 | 路徑 | 用途 |
 |---|---|
@@ -58,6 +58,6 @@ node scripts/build.mjs                          # 產生 dist/，Skill zip 檔�
 | 急修正式版 | 在 `main` 執行 `node scripts/prepare.mjs 1.1.2`、修正、`node scripts/release.mjs 1.1.2`，馬上合回 `develop` 後再發布 |
 | 進版 | `node scripts/release.mjs 1.1.2`：檢查、打包、移動 `main`、打 tag，只動本機 |
 | 同版本再發布 | `node scripts/release.mjs 1.1.1 --same-version`：版本號不變，用新的 build 打新的 tag。上架官方目錄後少用，外掛靠版本號判斷要不要更新 |
-| 發布 | `node scripts/publish.mjs 1.1.2`：從 tag 重新打包，更新 GitHub Release、`main` 和 [myopen](https://github.com/ry2050/myopen) 網站 |
+| 發布 | `node scripts/publish.mjs 1.1.2`：從 tag 重新打包，更新 GitHub Release、`main` 和 `myopen` 網站 |
 
 `scripts/publish.mjs` 預設 myopen 在隔壁資料夾 `../myopen`，可以用 `--site` 指定，加 `--dry-run` 試跑。GitHub Release 的說明取自 [CHANGELOG.md](../CHANGELOG.md)。
