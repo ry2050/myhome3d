@@ -10,7 +10,7 @@
 |---|---|
 | [plugin/](../plugin/) | Claude 外掛，安裝的人只會拿到這個資料夾 |
 | [plugin/.claude-plugin/plugin.json](../plugin/.claude-plugin/plugin.json) | 版本號的正本 |
-| [plugin/skills/my-home-3d/SKILL.md](../plugin/skills/my-home-3d/SKILL.md) | Skill 說明，Claude 照這份讀圖 |
+| [plugin/skills/my-home-3d/SKILL.md](../plugin/skills/my-home-3d/SKILL.md) | Skill 說明，Claude 和 ChatGPT 共用 |
 | [plugin/skills/my-home-3d/check.mjs](../plugin/skills/my-home-3d/check.mjs) | 檢查格局 |
 | [plugin/skills/my-home-3d/bundle.mjs](../plugin/skills/my-home-3d/bundle.mjs) | 把 3D 程式合成一個 HTML 檔 |
 | [plugin/skills/my-home-3d/app/](../plugin/skills/my-home-3d/app/) | 3D 程式，外掛和網站 demo 共用 |
@@ -39,6 +39,12 @@ node plugin/skills/my-home-3d/check.mjs        # 檢查格局
 node scripts/floor-plan.mjs                     # 改過示範格局後，重畫範例平面圖（需要 Chrome）
 node scripts/build.mjs                          # 產生 dist/，Skill zip 檔名帶版本和 build
 ```
+
+## 共用 Skill ZIP
+
+建置需要 zip、unzip。只封裝 `plugin/skills/my-home-3d/`，保留 `my-home-3d/SKILL.md`，不要打包外層的 `skills/` 或 `.claude-plugin/`。進版和發布都會呼叫 build，由 `scripts/check-skill-zip.mjs` 在暫存目錄解壓成品，檢查目錄、說明與授權，用包內工具檢查範例、合成 HTML。網站下載和 GitHub Release 使用同一份 ZIP。
+
+平台驗收需另做：同一份 ZIP 分別在 Claude 安裝、ChatGPT Skills 安裝、ChatGPT 新對話直接附檔（不啟用已安裝版本）。搭配範例圖確認產生的 HTML 可以切換第一人稱；再改一個房名，確認輸出確實套用新格局。離線檢查不能取代平台上傳審查。
 
 ## 進版與發布
 

@@ -1,7 +1,8 @@
 // 從目前的檔案產生成品：node scripts/build.mjs
-//   dist/my-home-3d_v<版本>_b<build>.zip  可上傳到 Claude 的 Skill
+//   dist/my-home-3d_v<版本>_b<build>.zip  Claude / ChatGPT 共用 Skill
 //   dist/site/            網站檔案，發布時整包放到 myopen/myhome3d/
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { checkSkillZip } from './check-skill-zip.mjs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, lstatSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, SKILL, fail, pageBuild, pageVersion, readBuild, readVersion, run, show, zipName } from './lib.mjs';
 
@@ -17,7 +18,9 @@ if (lic('.') !== lic('plugin') || lic('.') !== lic(SKILL)) fail('三份 LICENSE 
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 for (const f of walk(join(ROOT, 'plugin'))) {
   const p = f.slice(ROOT.length + 1);
-  if (statSync(f).size >= 256 * 1024) fail(`${p} 超過 256 KiB，官方目錄會轉人工審查`);
+  const stat = lstatSync(f);
+  if (stat.isSymbolicLink()) fail(p + ' 不可為符號連結');
+  if (stat.size >= 256 * 1024) fail(`${p} 超過 256 KiB，官方目錄會轉人工審查`);
   if (!/^[\w./-]+$/.test(p) || p.includes('.DS_Store')) fail(`${p} 不能放在外掛裡`);
 }
 
@@ -25,6 +28,8 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(site, 'downloads'), { recursive: true });
 const zip = zipName(v, b); // 只有檔名帶版本，裡面的資料夾要和 Skill 同名
 run('zip', ['-qrX', join(dist, zip), 'my-home-3d'], { cwd: join(ROOT, SKILL, '..') });
+
+checkSkillZip(join(dist, zip));
 
 for (const f of ['README.md', 'process.html', 'process.en.html', 'process.css', 'images', 'video']) cpSync(join(ROOT, 'site', f), join(site, f), { recursive: true });
 cpSync(join(dist, zip), join(site, 'downloads', zip));
