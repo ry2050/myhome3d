@@ -45,6 +45,7 @@ const edit = (f, ...rules) => {
   writeFileSync(join(demo, f), s);
 };
 const q = `?v${v}_b${b}`; // 網站讓瀏覽器快取 4 小時，網址帶版號才能馬上看到新版
+for (const f of ['process.html', 'process.en.html']) edit(`../${f}`, ['"process.css"', `"process.css${q}"`]);
 edit('index.html', ['</svg></a></div>', '</svg><span>怎麼做的</span></a></div>'], [/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\//, './vendor/'], ['"studio.css"', `"studio.css${q}"`], ['"app.js"', `"app.js${q}"`]);
 edit('app.js', [/'home3d-' \+ k/g, "'home3d-demo-v1-' + k"], [/from '(\.\/(?:plan|catalog|furniture|person|i18n)\.js)'/g, `from '$1${q}'`]);
 edit('furniture.js', [/from '(\.\/catalog\.js)'/, `from '$1${q}'`]);
